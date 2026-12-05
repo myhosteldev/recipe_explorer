@@ -128,6 +128,7 @@ export interface OrderRecord {
 
 export interface UserProfileData {
   userId: string;
+  username?: string;
   displayName: string;
   email?: string;
   photoURL?: string;

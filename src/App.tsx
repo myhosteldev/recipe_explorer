@@ -19,9 +19,10 @@ import {
   ensureAndLoadUserProfile,
   loadKitchenStateFromFirestore,
   loadOrdersFromFirestore,
+  registerWithUserId,
   saveKitchenStateToFirestore,
   saveOrderToFirestore,
-  signInWithGoogle,
+  signInWithUserId,
   signOutFirebase,
   updateUserProfileInFirestore,
 } from './services/firebaseStorage';
@@ -318,12 +319,22 @@ function RecipeExplorerApp() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  const handleGoogleSignIn = async () => {
-    const user = await signInWithGoogle();
+  const handleLogin = async (userId: string, password: string) => {
+    const user = await signInWithUserId(userId, password);
     showToast(
       isTelugu
-        ? `స్వాగతం, ${user.displayName || 'చెఫ్'}!`
-        : `Welcome, ${user.displayName || 'Chef'}!`
+        ? `స్వాగతం, ${user.displayName || userId}!`
+        : `Welcome back, ${user.displayName || userId}!`
+    );
+    setActiveView('recipes');
+  };
+
+  const handleRegister = async (userId: string, password: string, displayName: string) => {
+    const user = await registerWithUserId(userId, password, displayName);
+    showToast(
+      isTelugu
+        ? `ఖాతా సిద్ధమైంది — స్వాగతం, ${displayName || user.displayName || userId}!`
+        : `Account created — welcome, ${displayName || user.displayName || userId}!`
     );
     setActiveView('recipes');
   };
@@ -344,7 +355,9 @@ function RecipeExplorerApp() {
     setActiveView('recipes');
   };
 
-  const handleSaveProfile = async (updates: Partial<Omit<UserProfileData, 'userId'>>) => {
+  const handleSaveProfile = async (
+    updates: Partial<Omit<UserProfileData, 'userId' | 'username'>>
+  ) => {
     if (!firebaseUser || !profile) return;
     await updateUserProfileInFirestore(firebaseUser.uid, updates);
     const updated: UserProfileData = { ...profile, ...updates };
@@ -531,7 +544,7 @@ function RecipeExplorerApp() {
     );
   }
 
-  // Dedicated Google Sign-In Gate on first open
+  // Dedicated User ID + Password Sign-In Gate on first open
   if (!profile && !guestMode) {
     return (
       <LoginPage
@@ -541,7 +554,8 @@ function RecipeExplorerApp() {
         ordersCount={orders.length}
         isSyncing={isSyncing}
         isLandingGate
-        onGoogleSignIn={handleGoogleSignIn}
+        onLogin={handleLogin}
+        onRegister={handleRegister}
         onSignOut={handleSignOut}
         onSaveProfile={handleSaveProfile}
         onContinueAsGuest={handleContinueAsGuest}
@@ -568,7 +582,8 @@ function RecipeExplorerApp() {
             ownedPantryCount={ownedPantryList.length}
             ordersCount={orders.length}
             isSyncing={isSyncing}
-            onGoogleSignIn={handleGoogleSignIn}
+            onLogin={handleLogin}
+            onRegister={handleRegister}
             onSignOut={handleSignOut}
             onSaveProfile={handleSaveProfile}
             onContinueAsGuest={() => handleChangeView('recipes')}

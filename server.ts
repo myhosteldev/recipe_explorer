@@ -1,19 +1,7 @@
 import 'dotenv/config';
-import express, { type NextFunction, type Request, type Response } from 'express';
+import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import {
-  getUserAccountState,
-  loginUser,
-  registerUser,
-  revokeSessionToken,
-  saveKitchenStateInDb,
-  saveOrderInDb,
-  updateUserProfileInDb,
-  verifySessionToken,
-  type DbKitchenState,
-  type DbOrderRecord,
-} from './server/db.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,96 +11,8 @@ app.use(express.json({ limit: '512kb' }));
 
 const PORT = Number(process.env.PORT) || 3000;
 
-interface AuthedRequest extends Request {
-  authUserId?: string;
-  authToken?: string;
-}
-
-function extractBearerToken(req: Request): string | null {
-  const header = req.headers.authorization;
-  if (!header || typeof header !== 'string') return null;
-  if (!header.startsWith('Bearer ')) return null;
-  const token = header.slice('Bearer '.length).trim();
-  return token.length > 0 ? token : null;
-}
-
-function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): void {
-  const token = extractBearerToken(req);
-  if (!token) {
-    res.status(401).json({ error: 'Authentication required.' });
-    return;
-  }
-  const userId = verifySessionToken(token);
-  if (!userId) {
-    res.status(401).json({ error: 'Session expired or invalid. Please sign in again.' });
-    return;
-  }
-  req.authUserId = userId;
-  req.authToken = token;
-  next();
-}
-
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
-});
-
-// ==================== ID + Password Auth Routes ====================
-app.post('/api/auth/register', (req, res) => {
-  const { userId, password, displayName } = req.body ?? {};
-  const result = registerUser(userId, password, displayName);
-  if (!result.ok) {
-    res.status(result.status).json({ error: result.error });
-    return;
-  }
-  res.status(201).json({ token: result.token, profile: result.profile });
-});
-
-app.post('/api/auth/login', (req, res) => {
-  const { userId, password } = req.body ?? {};
-  const result = loginUser(userId, password);
-  if (!result.ok) {
-    res.status(result.status).json({ error: result.error });
-    return;
-  }
-  res.json({ token: result.token, profile: result.profile });
-});
-
-app.post('/api/auth/logout', requireAuth, (req: AuthedRequest, res) => {
-  if (req.authToken) {
-    revokeSessionToken(req.authToken);
-  }
-  res.json({ ok: true });
-});
-
-// ==================== Protected User Database Routes ====================
-app.get('/api/account/state', requireAuth, (req: AuthedRequest, res) => {
-  const state = getUserAccountState(req.authUserId!);
-  if (!state) {
-    res.status(404).json({ error: 'Account not found.' });
-    return;
-  }
-  res.json(state);
-});
-
-app.put('/api/account/profile', requireAuth, (req: AuthedRequest, res) => {
-  const updated = updateUserProfileInDb(req.authUserId!, req.body ?? {});
-  if (!updated) {
-    res.status(404).json({ error: 'Account not found.' });
-    return;
-  }
-  res.json({ profile: updated });
-});
-
-app.put('/api/account/kitchen', requireAuth, (req: AuthedRequest, res) => {
-  const body = (req.body ?? {}) as DbKitchenState;
-  saveKitchenStateInDb(req.authUserId!, body);
-  res.json({ ok: true });
-});
-
-app.post('/api/account/orders', requireAuth, (req: AuthedRequest, res) => {
-  const order = (req.body ?? {}) as DbOrderRecord;
-  saveOrderInDb(req.authUserId!, order);
-  res.status(201).json({ ok: true });
 });
 
 // ==================== Natural Voice TTS Route (Zero Tokens) ====================

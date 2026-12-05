@@ -6,13 +6,17 @@ import {
   CheckCircle2,
   ChefHat,
   Database,
+  Eye,
+  EyeOff,
   Loader2,
+  Lock,
   LogOut,
   MapPin,
   Package,
   Save,
   ShieldCheck,
   ShoppingBag,
+  User as UserIcon,
   Users,
 } from 'lucide-react';
 import type { ActiveView, UserProfileData } from '../types';
@@ -20,6 +24,7 @@ import { HERO_IMAGE, LOGO_IMAGE } from '../data/recipes';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_TEXT } from '../i18n/translations';
 import { LanguageToggle } from './LanguageToggle';
+import { isValidUserIdFormat } from '../services/firebaseStorage';
 
 interface LoginPageProps {
   profile: UserProfileData | null;
@@ -28,9 +33,10 @@ interface LoginPageProps {
   ordersCount: number;
   isSyncing: boolean;
   isLandingGate?: boolean;
-  onGoogleSignIn: () => Promise<void>;
+  onLogin: (userId: string, password: string) => Promise<void>;
+  onRegister: (userId: string, password: string, displayName: string) => Promise<void>;
   onSignOut: () => Promise<void>;
-  onSaveProfile: (updates: Partial<Omit<UserProfileData, 'userId'>>) => Promise<void>;
+  onSaveProfile: (updates: Partial<Omit<UserProfileData, 'userId' | 'username'>>) => Promise<void>;
   onContinueAsGuest?: () => void;
   onNavigate?: (view: ActiveView) => void;
 }
@@ -42,7 +48,8 @@ export function LoginPage({
   ordersCount,
   isSyncing,
   isLandingGate = false,
-  onGoogleSignIn,
+  onLogin,
+  onRegister,
   onSignOut,
   onSaveProfile,
   onContinueAsGuest,
@@ -51,6 +58,12 @@ export function LoginPage({
   const { lang, isTelugu } = useLanguage();
   const t = UI_TEXT[lang];
 
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [userIdInput, setUserIdInput] = useState('');
+  const [displayNameInput, setDisplayNameInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submittingAuth, setSubmittingAuth] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -75,34 +88,98 @@ export function LoginPage({
     setDefaultPincode(profile.defaultPincode || '');
   }, [profile]);
 
-  const handleGoogleClick = async () => {
+  const mapAuthError = (err: unknown): string => {
+    const code = (err as { code?: string })?.code ?? '';
+    switch (code) {
+      case 'app/invalid-user-id':
+        return isTelugu
+          ? 'యూజర్ ID 3–32 అక్షరాలుగా ఉండాలి (అక్షరాలు, అంకెలు, . _ - మాత్రమే).'
+          : 'User ID must be 3–32 characters using letters, numbers, dots, underscores, or hyphens.';
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return isTelugu
+          ? 'యూజర్ ID లేదా పాస్‌వర్డ్ తప్పుగా ఉంది. దయచేసి మళ్ళీ ప్రయత్నించండి.'
+          : 'Invalid User ID or password. Please check your details and try again.';
+      case 'auth/email-already-in-use':
+        return isTelugu
+          ? 'ఈ యూజర్ ID ఇప్పటికే నమోదు చేయబడింది. సైన్ ఇన్ చేయండి లేదా మరొక ID ఎంచుకోండి.'
+          : 'This User ID is already registered. Sign in instead or choose another User ID.';
+      case 'auth/weak-password':
+        return isTelugu
+          ? 'పాస్‌వర్డ్ కనీసం 6 అక్షరాలు ఉండాలి.'
+          : 'Password must be at least 6 characters long.';
+      case 'auth/operation-not-allowed':
+        return isTelugu
+          ? 'Firebase Console లో Email/Password సైన్-ఇన్ ఇంకా ఆన్ చేయలేదు. Authentication → Sign-in method లో Email/Password ఎనేబుల్ చేయండి.'
+          : 'Email/Password sign-in is not enabled yet in Firebase Console. Enable Email/Password under Authentication → Sign-in method.';
+      case 'auth/too-many-requests':
+        return isTelugu
+          ? 'ఎక్కువసార్లు ప్రయత్నించారు. కొద్దిసేపు ఆగి మళ్ళీ ప్రయత్నించండి.'
+          : 'Too many attempts. Please wait a moment and try again.';
+      case 'auth/network-request-failed':
+        return isTelugu
+          ? 'Firebase కు కనెక్ట్ కాలేదు. మీ ఇంటర్నెట్ కనెక్షన్ చెక్ చేయండి.'
+          : 'Network error while connecting to Firebase. Please check your connection.';
+      default:
+        return err instanceof Error && err.message
+          ? err.message
+          : isTelugu
+            ? 'ఇప్పుడు లాగిన్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.'
+            : 'Unable to sign in right now. Please try again.';
+    }
+  };
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setAuthError(null);
+
+    const trimmedId = userIdInput.trim();
+    if (!trimmedId) {
+      setAuthError(
+        isTelugu ? 'దయచేసి మీ యూజర్ ID నమోదు చేయండి.' : 'Please enter your User ID.'
+      );
+      return;
+    }
+
+    if (!isValidUserIdFormat(trimmedId)) {
+      setAuthError(
+        isTelugu
+          ? 'యూజర్ ID 3–32 అక్షరాలుగా ఉండాలి (అక్షరాలు, అంకెలు, . _ - మాత్రమే).'
+          : 'User ID must be 3–32 characters using letters, numbers, dots, underscores, or hyphens.'
+      );
+      return;
+    }
+
+    if (passwordInput.length < 6) {
+      setAuthError(
+        isTelugu
+          ? 'పాస్‌వర్డ్ కనీసం 6 అక్షరాలు ఉండాలి.'
+          : 'Password must be at least 6 characters long.'
+      );
+      return;
+    }
+
+    if (authMode === 'register' && passwordInput !== confirmPasswordInput) {
+      setAuthError(
+        isTelugu
+          ? 'రెండు పాస్‌వర్డ్‌లు ఒకేలా లేవు.'
+          : 'Passwords do not match. Please re-enter the same password.'
+      );
+      return;
+    }
+
     setSubmittingAuth(true);
     try {
-      await onGoogleSignIn();
-    } catch (err) {
-      const code = (err as { code?: string })?.code ?? '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        setAuthError(
-          isTelugu
-            ? 'Google సైన్-ఇన్ విండో మూసివేయబడింది. మళ్ళీ ప్రయత్నించండి.'
-            : 'Google sign-in popup was closed before completing. Please try again.'
-        );
-      } else if (code === 'auth/popup-blocked') {
-        setAuthError(
-          isTelugu
-            ? 'బ్రౌజర్ పాప్-అప్‌ను బ్లాక్ చేసింది. పాప్-అప్‌లను అనుమతించి మళ్ళీ ప్రయత్నించండి.'
-            : 'Your browser blocked the sign-in popup. Please allow popups and try again.'
-        );
+      if (authMode === 'login') {
+        await onLogin(trimmedId, passwordInput);
       } else {
-        setAuthError(
-          err instanceof Error
-            ? err.message
-            : isTelugu
-              ? 'ఇప్పుడు Google తో లాగిన్ చేయడం సాధ్యం కాలేదు.'
-              : 'Unable to sign in with Google right now.'
-        );
+        await onRegister(trimmedId, passwordInput, displayNameInput.trim());
       }
+      setPasswordInput('');
+      setConfirmPasswordInput('');
+    } catch (err) {
+      setAuthError(mapAuthError(err));
     } finally {
       setSubmittingAuth(false);
     }
@@ -140,7 +217,7 @@ export function LoginPage({
     }
   };
 
-  // ==================== SIGNED-OUT GOOGLE SIGN-IN PAGE ====================
+  // ==================== SIGNED-OUT USER ID + PASSWORD LOGIN PAGE ====================
   if (!profile) {
     return (
       <div
@@ -152,7 +229,7 @@ export function LoginPage({
       >
         <div className="w-full max-w-[1040px] mx-auto bg-white border border-[#E5E2DC] rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* Left Editorial Visual Column */}
-          <div className="lg:col-span-6 relative min-h-[280px] lg:min-h-[580px] bg-[#1C1510] text-white flex flex-col justify-between p-7 sm:p-9">
+          <div className="lg:col-span-6 relative min-h-[280px] lg:min-h-[600px] bg-[#1C1510] text-white flex flex-col justify-between p-7 sm:p-9">
             <img
               src={HERO_IMAGE}
               alt="Authentic Andhra and Telangana feast"
@@ -219,8 +296,8 @@ export function LoginPage({
             </div>
           </div>
 
-          {/* Right Google Firebase Auth Column */}
-          <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center space-y-6">
+          {/* Right User ID + Password Auth Column */}
+          <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center space-y-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C84B14]">
@@ -229,55 +306,185 @@ export function LoginPage({
                 <LanguageToggle compact />
               </div>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1C1510]">
-                {t.signInWithIdTitle}
+                {authMode === 'login' ? t.signInWithIdTitle : t.createAccountTitle}
               </h2>
-              <p className="text-sm text-[#63584F] leading-relaxed">{t.signInSub}</p>
+              <p className="text-sm text-[#63584F] leading-relaxed">
+                {authMode === 'login' ? t.signInSub : t.registerSub}
+              </p>
+            </div>
+
+            {/* Mode Switcher */}
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#F3F2EE] border border-[#E5E2DC]">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthError(null);
+                }}
+                className={`py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+                  authMode === 'login'
+                    ? 'bg-white text-[#1C1510] shadow-xs'
+                    : 'text-[#63584F] hover:text-[#1C1510]'
+                }`}
+              >
+                {t.tabSignIn}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('register');
+                  setAuthError(null);
+                }}
+                className={`py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+                  authMode === 'register'
+                    ? 'bg-white text-[#1C1510] shadow-xs'
+                    : 'text-[#63584F] hover:text-[#1C1510]'
+                }`}
+              >
+                {t.tabCreateAccount}
+              </button>
             </div>
 
             {authError && (
-              <div className="rounded-xl bg-[#FDF1EC] border border-[#C84B14]/25 px-4 py-3 text-xs text-[#9C350B] font-medium">
+              <div
+                role="alert"
+                className="rounded-xl bg-[#FDF1EC] border border-[#C84B14]/25 px-4 py-3 text-xs text-[#9C350B] font-medium leading-relaxed"
+              >
                 {authError}
               </div>
             )}
 
-            <div className="space-y-3">
-              <button
-                type="button"
-                disabled={submittingAuth}
-                onClick={() => void handleGoogleClick()}
-                className="w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 text-sm font-semibold text-white bg-[#1C1510] hover:bg-[#32271F] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
-              >
-                {submittingAuth ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>{t.signingInBtn}</span>
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        fill="#EA4335"
-                        d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"
-                      />
-                    </svg>
-                    <span>{t.continueWithGoogleBtn}</span>
-                  </>
-                )}
-              </button>
-
-              {onContinueAsGuest && (
-                <button
-                  type="button"
-                  onClick={onContinueAsGuest}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold text-[#1C1510] bg-[#F3F2EE] hover:bg-[#E5E2DC] rounded-xl transition-colors cursor-pointer"
+            <form onSubmit={handleAuthSubmit} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="login-user-id"
+                  className="block text-xs font-medium text-[#63584F] mb-1"
                 >
-                  <span>{t.exploreGuestBtn}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+                  {t.userIdLabel}
+                </label>
+                <div className="relative">
+                  <UserIcon className="w-4 h-4 text-[#8A7E74] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="login-user-id"
+                    type="text"
+                    autoComplete="username"
+                    maxLength={32}
+                    placeholder={isTelugu ? 'ఉదా: chandra_kitchen' : 'e.g. chandra_kitchen'}
+                    value={userIdInput}
+                    onChange={(e) => setUserIdInput(e.target.value)}
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                  />
+                </div>
+              </div>
 
-            <div className="pt-4 border-t border-[#E5E2DC] space-y-2.5 text-xs text-[#63584F]">
+              {authMode === 'register' && (
+                <div>
+                  <label
+                    htmlFor="register-display-name"
+                    className="block text-xs font-medium text-[#63584F] mb-1"
+                  >
+                    {t.displayNameOptLabel}
+                  </label>
+                  <input
+                    id="register-display-name"
+                    type="text"
+                    autoComplete="name"
+                    maxLength={100}
+                    placeholder={isTelugu ? 'ఉదా: చంద్రశేఖర్' : 'e.g. Chandrasekhar'}
+                    value={displayNameInput}
+                    onChange={(e) => setDisplayNameInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label
+                  htmlFor="login-password"
+                  className="block text-xs font-medium text-[#63584F] mb-1"
+                >
+                  {t.passwordLabel}
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#8A7E74] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                    placeholder={t.passwordPlaceholder}
+                    value={passwordInput}
+                    onChange={(e) => setPasswordInput(e.target.value)}
+                    className="w-full pl-10 pr-10 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A7E74] hover:text-[#1C1510] cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {authMode === 'register' && (
+                <div>
+                  <label
+                    htmlFor="register-confirm-password"
+                    className="block text-xs font-medium text-[#63584F] mb-1"
+                  >
+                    {t.confirmPasswordLabel}
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[#8A7E74] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="register-confirm-password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder={t.reenterPasswordPlaceholder}
+                      value={confirmPasswordInput}
+                      onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                      className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-2.5 pt-1">
+                <button
+                  type="submit"
+                  disabled={submittingAuth}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1C1510] hover:bg-[#32271F] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
+                >
+                  {submittingAuth ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>{authMode === 'login' ? t.signingInBtn : t.creatingAccountBtn}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        {authMode === 'login' ? t.tabSignIn : t.createAccountStartBtn}
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+
+                {onContinueAsGuest && (
+                  <button
+                    type="button"
+                    onClick={onContinueAsGuest}
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#1C1510] bg-[#F3F2EE] hover:bg-[#E5E2DC] rounded-xl transition-colors cursor-pointer"
+                  >
+                    <span>{t.exploreGuestBtn}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <div className="pt-4 border-t border-[#E5E2DC] space-y-2 text-xs text-[#63584F]">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#2E5E36] shrink-0" />
                 <span>{t.saltedHashedNote}</span>
@@ -308,14 +515,16 @@ export function LoginPage({
             />
           ) : (
             <div className="w-14 h-14 rounded-full bg-[#1C1510] text-white font-display text-xl font-semibold flex items-center justify-center">
-              {(profile.displayName || 'C').charAt(0).toUpperCase()}
+              {(profile.displayName || profile.username || 'C').charAt(0).toUpperCase()}
             </div>
           )}
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#1C1510]">
               {profile.displayName}
             </h1>
-            {profile.email && <p className="text-sm text-[#63584F]">{profile.email}</p>}
+            {profile.username && (
+              <p className="text-sm font-mono text-[#63584F]">@{profile.username}</p>
+            )}
             <div className="flex items-center gap-2 mt-1 text-xs text-[#2E5E36] font-medium">
               {isSyncing ? (
                 <>

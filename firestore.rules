@@ -12,16 +12,16 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
     function isOwner(userId) {
-      return isVerifiedUser() && request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsername(name) {
+      return name is string && name.size() >= 3 && name.size() <= 32 && name.matches('^[a-z0-9._\\-]+$');
     }
 
     function incoming() {
@@ -41,6 +41,7 @@ service cloud.firestore {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'defaultServings', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly([
           'uid',
+          'username',
           'displayName',
           'email',
           'photoURL',
@@ -54,6 +55,7 @@ service cloud.firestore {
           'updatedAt'
         ])
         && data.uid is string && data.uid == request.auth.uid && data.uid == userId && isValidId(data.uid)
+        && (!('username' in data) || isValidUsername(data.username))
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
         && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
@@ -161,6 +163,7 @@ service cloud.firestore {
         && isValidId(userId)
         && isValidUserProfile(incoming(), userId)
         && incoming().uid == existing().uid
+        && (!('username' in existing()) || incoming().username == existing().username)
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (

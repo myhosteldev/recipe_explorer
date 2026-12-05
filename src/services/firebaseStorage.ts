@@ -1,4 +1,10 @@
-import { signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  type User,
+} from 'firebase/auth';
 import {
   collection,
   doc,
@@ -11,7 +17,7 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
+import { auth, db, handleFirestoreError, OperationType } from '../firebase';
 import type {
   CartItem,
   DayOfWeek,
@@ -21,6 +27,9 @@ import type {
   UserProfileData,
   WeeklyMealPlan,
 } from '../types';
+
+const SYNTHETIC_EMAIL_DOMAIN = 'kitchen.recipeexplorer.app';
+const USER_ID_PATTERN = /^[a-z0-9._-]{3,32}$/;
 
 const ALLOWED_DAYS: DayOfWeek[] = [
   'Monday',
@@ -34,6 +43,33 @@ const ALLOWED_DAYS: DayOfWeek[] = [
 
 const ALLOWED_SLOTS: MealSlot[] = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
 const ALLOWED_PAYMENT_METHODS: PaymentMethodType[] = ['upi', 'card', 'netbanking', 'cod'];
+
+export function normalizeUserId(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+export function isValidUserIdFormat(raw: string): boolean {
+  return USER_ID_PATTERN.test(normalizeUserId(raw));
+}
+
+export function userIdToAuthEmail(userId: string): string {
+  const normalized = normalizeUserId(userId);
+  if (normalized.includes('@')) {
+    return normalized;
+  }
+  return `${normalized}@${SYNTHETIC_EMAIL_DOMAIN}`;
+}
+
+export function extractUsernameFromEmail(email: string | null | undefined): string | undefined {
+  if (!email) return undefined;
+  const lower = email.trim().toLowerCase();
+  const suffix = `@${SYNTHETIC_EMAIL_DOMAIN}`;
+  if (lower.endsWith(suffix)) {
+    const candidate = lower.slice(0, -suffix.length);
+    return USER_ID_PATTERN.test(candidate) ? candidate : undefined;
+  }
+  return undefined;
+}
 
 function sanitizeId(raw: string, maxLen: number): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, maxLen);
@@ -94,12 +130,42 @@ function sanitizeMealPlan(mealPlan: WeeklyMealPlan): WeeklyMealPlan {
 }
 
 function sanitizePantryIds(ids: string[]): string[] {
-  const unique = Array.from(new Set(ids.filter((id) => typeof id === 'string' && id.trim().length > 0)));
+  const unique = Array.from(
+    new Set(ids.filter((id) => typeof id === 'string' && id.trim().length > 0))
+  );
   return unique.slice(0, 100).map((id) => id.trim().slice(0, 64));
 }
 
-export async function signInWithGoogle(): Promise<User> {
-  const result = await signInWithPopup(auth, googleProvider);
+export async function signInWithUserId(userId: string, password: string): Promise<User> {
+  const normalized = normalizeUserId(userId);
+  const authEmail = userIdToAuthEmail(normalized);
+  const result = await signInWithEmailAndPassword(auth, authEmail, password);
+  return result.user;
+}
+
+export async function registerWithUserId(
+  userId: string,
+  password: string,
+  displayName?: string
+): Promise<User> {
+  const normalized = normalizeUserId(userId);
+  if (!USER_ID_PATTERN.test(normalized)) {
+    const err = new Error('Invalid User ID format.') as Error & { code?: string };
+    err.code = 'app/invalid-user-id';
+    throw err;
+  }
+
+  const authEmail = userIdToAuthEmail(normalized);
+  const cleanName = clampString(displayName, 100, normalized);
+
+  const result = await createUserWithEmailAndPassword(auth, authEmail, password);
+  try {
+    await updateProfile(result.user, { displayName: cleanName });
+  } catch {
+    // Non-fatal: Firestore profile stores displayName authoritatively
+  }
+
+  await ensureAndLoadUserProfile(result.user, normalized, cleanName);
   return result.user;
 }
 
@@ -107,16 +173,33 @@ export async function signOutFirebase(): Promise<void> {
   await signOut(auth);
 }
 
-export async function ensureAndLoadUserProfile(user: User): Promise<UserProfileData> {
+export async function ensureAndLoadUserProfile(
+  user: User,
+  preferredUsername?: string,
+  preferredDisplayName?: string
+): Promise<UserProfileData> {
   const path = `users/${user.uid}`;
   const ref = doc(db, 'users', user.uid);
+  const derivedUsername =
+    (preferredUsername && USER_ID_PATTERN.test(normalizeUserId(preferredUsername))
+      ? normalizeUserId(preferredUsername)
+      : undefined) || extractUsernameFromEmail(user.email);
+
   try {
     const snap = await getDoc(ref);
     if (snap.exists()) {
       const data = snap.data();
+      const username =
+        typeof data.username === 'string' && USER_ID_PATTERN.test(data.username)
+          ? data.username
+          : derivedUsername;
       return {
         userId: user.uid,
-        displayName: typeof data.displayName === 'string' ? data.displayName : user.displayName || 'Chef',
+        username,
+        displayName:
+          typeof data.displayName === 'string'
+            ? data.displayName
+            : preferredDisplayName || user.displayName || username || 'Telugu Chef',
         email: typeof data.email === 'string' ? data.email : user.email || '',
         photoURL: typeof data.photoURL === 'string' ? data.photoURL : user.photoURL || undefined,
         defaultServings:
@@ -133,11 +216,11 @@ export async function ensureAndLoadUserProfile(user: User): Promise<UserProfileD
     }
 
     const displayName = clampString(
-      user.displayName || user.email?.split('@')[0],
+      preferredDisplayName || user.displayName || derivedUsername || user.email?.split('@')[0],
       100,
       'Telugu Chef'
     );
-    const email = clampString(user.email, 200, 'user@example.com');
+    const email = clampString(user.email, 200, `${user.uid}@${SYNTHETIC_EMAIL_DOMAIN}`);
     const newProfileDoc: Record<string, unknown> = {
       uid: user.uid,
       displayName,
@@ -147,6 +230,9 @@ export async function ensureAndLoadUserProfile(user: User): Promise<UserProfileD
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
+    if (derivedUsername) {
+      newProfileDoc.username = derivedUsername;
+    }
     if (user.photoURL && user.photoURL.length <= 500) {
       newProfileDoc.photoURL = user.photoURL;
     }
@@ -155,6 +241,7 @@ export async function ensureAndLoadUserProfile(user: User): Promise<UserProfileD
 
     return {
       userId: user.uid,
+      username: derivedUsername,
       displayName,
       email,
       photoURL: user.photoURL || undefined,
@@ -171,7 +258,7 @@ export async function ensureAndLoadUserProfile(user: User): Promise<UserProfileD
 
 export async function updateUserProfileInFirestore(
   uid: string,
-  updates: Partial<Omit<UserProfileData, 'userId'>>
+  updates: Partial<Omit<UserProfileData, 'userId' | 'username'>>
 ): Promise<void> {
   const path = `users/${uid}`;
   const ref = doc(db, 'users', uid);

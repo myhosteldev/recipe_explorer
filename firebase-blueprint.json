@@ -11,6 +11,13 @@
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
+        "username": {
+          "type": "string",
+          "description": "Normalized User ID handle chosen during sign-up.",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
         "displayName": {
           "type": "string",
           "description": "User full name shown in account and checkout.",
@@ -19,7 +26,7 @@
         "email": {
           "type": "string",
           "format": "email",
-          "description": "Verified account email address.",
+          "description": "Firebase Auth email mapped from the user's User ID.",
           "maxLength": 200
         },
         "photoURL": {
