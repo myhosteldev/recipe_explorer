@@ -14,8 +14,9 @@ import type {
 import { ALL_RECIPES, LOGO_IMAGE } from './data/recipes';
 import { DEFAULT_OWNED_STAPLE_IDS } from './data/pantry';
 import { getMealKitPrice } from './utils/scaling';
-import { auth } from './firebase';
+import { auth, isFirestoreOfflineError } from './firebase';
 import {
+  buildFallbackUserProfile,
   ensureAndLoadUserProfile,
   loadKitchenStateFromFirestore,
   loadOrdersFromFirestore,
@@ -231,7 +232,14 @@ function RecipeExplorerApp() {
         setDbHydrated(true);
       } catch (err) {
         if (!active) return;
-        setFatalError(err instanceof Error ? err : new Error(String(err)));
+        if (isFirestoreOfflineError(err)) {
+          // Keep the authenticated user inside the app using local cache if Cloud Firestore is temporarily offline
+          setProfile((prev) => prev ?? buildFallbackUserProfile(user));
+          setGuestMode(true);
+          setDbHydrated(false);
+        } else {
+          setFatalError(err instanceof Error ? err : new Error(String(err)));
+        }
       } finally {
         if (active) {
           setIsSyncing(false);
@@ -299,7 +307,9 @@ function RecipeExplorerApp() {
           lastSavedFingerprintRef.current = fingerprint;
         })
         .catch((err) => {
-          setFatalError(err instanceof Error ? err : new Error(String(err)));
+          if (!isFirestoreOfflineError(err)) {
+            setFatalError(err instanceof Error ? err : new Error(String(err)));
+          }
         })
         .finally(() => {
           setIsSyncing(false);
@@ -773,7 +783,9 @@ function RecipeExplorerApp() {
           );
           if (firebaseUser) {
             void saveOrderToFirestore(firebaseUser.uid, newOrder).catch((err) => {
-              setFatalError(err instanceof Error ? err : new Error(String(err)));
+              if (!isFirestoreOfflineError(err)) {
+                setFatalError(err instanceof Error ? err : new Error(String(err)));
+              }
             });
           }
         }}

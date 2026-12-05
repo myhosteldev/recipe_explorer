@@ -1,6 +1,12 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import {
+  doc,
+  getDocFromServer,
+  getFirestore,
+  initializeFirestore,
+  type Firestore,
+} from 'firebase/firestore';
 import appletConfig from '../firebase-applet-config.json';
 
 const viteEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
@@ -19,9 +25,28 @@ const firestoreDatabaseId =
   viteEnv.VITE_FIREBASE_DATABASE_ID?.trim() || appletConfig.firestoreDatabaseId;
 
 const app = initializeApp(firebaseConfig);
-export const db = firestoreDatabaseId
-  ? getFirestore(app, firestoreDatabaseId)
-  : getFirestore(app);
+
+function createFirestoreInstance(): Firestore {
+  // Force standard HTTPS long-polling in browsers to avoid WebChannel streaming blocks
+  // on proxies, firewalls, mobile carriers, and embedded preview iframes.
+  if (typeof window !== 'undefined') {
+    try {
+      return initializeFirestore(
+        app,
+        {
+          experimentalForceLongPolling: true,
+          ignoreUndefinedProperties: true,
+        },
+        firestoreDatabaseId || undefined
+      );
+    } catch {
+      // Fallback if Firestore was already initialized in this runtime
+    }
+  }
+  return firestoreDatabaseId ? getFirestore(app, firestoreDatabaseId) : getFirestore(app);
+}
+
+export const db = createFirestoreInstance();
 export const auth = getAuth(app);
 
 export enum OperationType {
@@ -50,6 +75,19 @@ export interface FirestoreErrorInfo {
       photoUrl: string | null;
     }[];
   };
+}
+
+export function isFirestoreOfflineError(error: unknown): boolean {
+  if (!error) return false;
+  const code = (error as { code?: string })?.code ?? '';
+  if (code === 'unavailable' || code === 'failed-precondition') return true;
+  const msg = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  return (
+    msg.includes('client is offline') ||
+    msg.includes('could not reach cloud firestore') ||
+    msg.includes('network-request-failed') ||
+    msg.includes('unavailable')
+  );
 }
 
 export function handleFirestoreError(

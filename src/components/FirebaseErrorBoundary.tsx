@@ -24,6 +24,12 @@ export class FirebaseErrorBoundary extends Component<Props, State> {
         if (parsed.error.toLowerCase().includes('quota')) {
           friendly =
             'Daily database quota has been reached for today. Your local session remains usable and cloud quota resets at midnight Pacific.';
+        } else if (
+          parsed.error.toLowerCase().includes('offline') ||
+          parsed.error.toLowerCase().includes('unavailable')
+        ) {
+          friendly =
+            'Could not reach Google Cloud Firestore right now. Please check your internet connection or disable strict tracker blockers for firestore.googleapis.com, then reload.';
         } else if (parsed.error.toLowerCase().includes('permission')) {
           friendly =
             'Your session needs a quick refresh to verify account access. Please sign in again.';

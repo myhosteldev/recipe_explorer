@@ -17,7 +17,13 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { auth, db, handleFirestoreError, OperationType } from '../firebase';
+import {
+  auth,
+  db,
+  handleFirestoreError,
+  isFirestoreOfflineError,
+  OperationType,
+} from '../firebase';
 import type {
   CartItem,
   DayOfWeek,
@@ -27,6 +33,24 @@ import type {
   UserProfileData,
   WeeklyMealPlan,
 } from '../types';
+
+const inFlightProfileLoads = new Map<string, Promise<UserProfileData>>();
+
+async function withOfflineRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      if (!isFirestoreOfflineError(error) || attempt === maxRetries) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 600 : 1500));
+    }
+  }
+  throw lastError;
+}
 
 const SYNTHETIC_EMAIL_DOMAIN = 'kitchen.recipeexplorer.app';
 const USER_ID_PATTERN = /^[a-z0-9._-]{3,32}$/;
@@ -165,7 +189,16 @@ export async function registerWithUserId(
     // Non-fatal: Firestore profile stores displayName authoritatively
   }
 
-  await ensureAndLoadUserProfile(result.user, normalized, cleanName);
+  // Kick off deduplicated profile creation so onAuthStateChanged shares the same promise
+  try {
+    await ensureAndLoadUserProfile(result.user, normalized, cleanName);
+  } catch (err) {
+    // If Cloud Firestore is temporarily unreachable right after registration,
+    // allow Auth sign-up to finish; App.tsx handles offline fallback & automatic retry.
+    if (!isFirestoreOfflineError(err)) {
+      throw err;
+    }
+  }
   return result.user;
 }
 
@@ -173,86 +206,127 @@ export async function signOutFirebase(): Promise<void> {
   await signOut(auth);
 }
 
+export function buildFallbackUserProfile(
+  user: User,
+  preferredUsername?: string,
+  preferredDisplayName?: string
+): UserProfileData {
+  const username =
+    (preferredUsername && USER_ID_PATTERN.test(normalizeUserId(preferredUsername))
+      ? normalizeUserId(preferredUsername)
+      : undefined) || extractUsernameFromEmail(user.email);
+  return {
+    userId: user.uid,
+    username,
+    displayName: clampString(
+      preferredDisplayName || user.displayName || username || user.email?.split('@')[0],
+      100,
+      'Telugu Chef'
+    ),
+    email: clampString(user.email, 200, `${user.uid}@${SYNTHETIC_EMAIL_DOMAIN}`),
+    photoURL: user.photoURL || undefined,
+    defaultServings: 4,
+    defaultPhone: '',
+    defaultAddress: '',
+    defaultCity: 'Hyderabad',
+    defaultPincode: '',
+  };
+}
+
 export async function ensureAndLoadUserProfile(
   user: User,
   preferredUsername?: string,
   preferredDisplayName?: string
 ): Promise<UserProfileData> {
-  const path = `users/${user.uid}`;
-  const ref = doc(db, 'users', user.uid);
-  const derivedUsername =
-    (preferredUsername && USER_ID_PATTERN.test(normalizeUserId(preferredUsername))
-      ? normalizeUserId(preferredUsername)
-      : undefined) || extractUsernameFromEmail(user.email);
+  const existingPromise = inFlightProfileLoads.get(user.uid);
+  if (existingPromise) {
+    return existingPromise;
+  }
 
-  try {
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      const data = snap.data();
-      const username =
-        typeof data.username === 'string' && USER_ID_PATTERN.test(data.username)
-          ? data.username
-          : derivedUsername;
+  const loadTask = (async () => {
+    const path = `users/${user.uid}`;
+    const ref = doc(db, 'users', user.uid);
+    const derivedUsername =
+      (preferredUsername && USER_ID_PATTERN.test(normalizeUserId(preferredUsername))
+        ? normalizeUserId(preferredUsername)
+        : undefined) || extractUsernameFromEmail(user.email);
+
+    try {
+      const snap = await withOfflineRetry(() => getDoc(ref));
+      if (snap.exists()) {
+        const data = snap.data();
+        const username =
+          typeof data.username === 'string' && USER_ID_PATTERN.test(data.username)
+            ? data.username
+            : derivedUsername;
+        return {
+          userId: user.uid,
+          username,
+          displayName:
+            typeof data.displayName === 'string'
+              ? data.displayName
+              : preferredDisplayName || user.displayName || username || 'Telugu Chef',
+          email: typeof data.email === 'string' ? data.email : user.email || '',
+          photoURL: typeof data.photoURL === 'string' ? data.photoURL : user.photoURL || undefined,
+          defaultServings:
+            typeof data.defaultServings === 'number'
+              ? Math.max(1, Math.min(24, Math.round(data.defaultServings)))
+              : 4,
+          preferredVoiceId:
+            typeof data.preferredVoiceId === 'string' ? data.preferredVoiceId : undefined,
+          defaultPhone: typeof data.defaultPhone === 'string' ? data.defaultPhone : '',
+          defaultAddress: typeof data.defaultAddress === 'string' ? data.defaultAddress : '',
+          defaultCity: typeof data.defaultCity === 'string' ? data.defaultCity : 'Hyderabad',
+          defaultPincode: typeof data.defaultPincode === 'string' ? data.defaultPincode : '',
+        };
+      }
+
+      const displayName = clampString(
+        preferredDisplayName || user.displayName || derivedUsername || user.email?.split('@')[0],
+        100,
+        'Telugu Chef'
+      );
+      const email = clampString(user.email, 200, `${user.uid}@${SYNTHETIC_EMAIL_DOMAIN}`);
+      const newProfileDoc: Record<string, unknown> = {
+        uid: user.uid,
+        displayName,
+        email,
+        defaultServings: 4,
+        defaultCity: 'Hyderabad',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      if (derivedUsername) {
+        newProfileDoc.username = derivedUsername;
+      }
+      if (user.photoURL && user.photoURL.length <= 500) {
+        newProfileDoc.photoURL = user.photoURL;
+      }
+
+      await withOfflineRetry(() => setDoc(ref, newProfileDoc));
+
       return {
         userId: user.uid,
-        username,
-        displayName:
-          typeof data.displayName === 'string'
-            ? data.displayName
-            : preferredDisplayName || user.displayName || username || 'Telugu Chef',
-        email: typeof data.email === 'string' ? data.email : user.email || '',
-        photoURL: typeof data.photoURL === 'string' ? data.photoURL : user.photoURL || undefined,
-        defaultServings:
-          typeof data.defaultServings === 'number'
-            ? Math.max(1, Math.min(24, Math.round(data.defaultServings)))
-            : 4,
-        preferredVoiceId:
-          typeof data.preferredVoiceId === 'string' ? data.preferredVoiceId : undefined,
-        defaultPhone: typeof data.defaultPhone === 'string' ? data.defaultPhone : '',
-        defaultAddress: typeof data.defaultAddress === 'string' ? data.defaultAddress : '',
-        defaultCity: typeof data.defaultCity === 'string' ? data.defaultCity : 'Hyderabad',
-        defaultPincode: typeof data.defaultPincode === 'string' ? data.defaultPincode : '',
+        username: derivedUsername,
+        displayName,
+        email,
+        photoURL: user.photoURL || undefined,
+        defaultServings: 4,
+        defaultPhone: '',
+        defaultAddress: '',
+        defaultCity: 'Hyderabad',
+        defaultPincode: '',
       };
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
     }
+  })();
 
-    const displayName = clampString(
-      preferredDisplayName || user.displayName || derivedUsername || user.email?.split('@')[0],
-      100,
-      'Telugu Chef'
-    );
-    const email = clampString(user.email, 200, `${user.uid}@${SYNTHETIC_EMAIL_DOMAIN}`);
-    const newProfileDoc: Record<string, unknown> = {
-      uid: user.uid,
-      displayName,
-      email,
-      defaultServings: 4,
-      defaultCity: 'Hyderabad',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-    if (derivedUsername) {
-      newProfileDoc.username = derivedUsername;
-    }
-    if (user.photoURL && user.photoURL.length <= 500) {
-      newProfileDoc.photoURL = user.photoURL;
-    }
-
-    await setDoc(ref, newProfileDoc);
-
-    return {
-      userId: user.uid,
-      username: derivedUsername,
-      displayName,
-      email,
-      photoURL: user.photoURL || undefined,
-      defaultServings: 4,
-      defaultPhone: '',
-      defaultAddress: '',
-      defaultCity: 'Hyderabad',
-      defaultPincode: '',
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+  inFlightProfileLoads.set(user.uid, loadTask);
+  try {
+    return await loadTask;
+  } finally {
+    inFlightProfileLoads.delete(user.uid);
   }
 }
 
@@ -307,7 +381,7 @@ export async function loadKitchenStateFromFirestore(
   const path = `users/${uid}/kitchen/state`;
   const ref = doc(db, 'users', uid, 'kitchen', 'state');
   try {
-    const snap = await getDoc(ref);
+    const snap = await withOfflineRetry(() => getDoc(ref));
     if (!snap.exists()) return null;
     const data = snap.data();
     return {
@@ -335,20 +409,24 @@ export async function saveKitchenStateToFirestore(
 
   try {
     if (existsAlready) {
-      await updateDoc(ref, {
-        ownedPantryIds: cleanPantry,
-        mealPlan: cleanMealPlan,
-        cart: cleanCart,
-        updatedAt: serverTimestamp(),
-      });
+      await withOfflineRetry(() =>
+        updateDoc(ref, {
+          ownedPantryIds: cleanPantry,
+          mealPlan: cleanMealPlan,
+          cart: cleanCart,
+          updatedAt: serverTimestamp(),
+        })
+      );
     } else {
-      await setDoc(ref, {
-        ownerId: uid,
-        ownedPantryIds: cleanPantry,
-        mealPlan: cleanMealPlan,
-        cart: cleanCart,
-        updatedAt: serverTimestamp(),
-      });
+      await withOfflineRetry(() =>
+        setDoc(ref, {
+          ownerId: uid,
+          ownedPantryIds: cleanPantry,
+          mealPlan: cleanMealPlan,
+          cart: cleanCart,
+          updatedAt: serverTimestamp(),
+        })
+      );
     }
   } catch (error) {
     handleFirestoreError(error, existsAlready ? OperationType.UPDATE : OperationType.CREATE, path);
