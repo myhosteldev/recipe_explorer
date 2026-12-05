@@ -1,0 +1,250 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== Global Hardened Primitives ====================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ==================== Validation Blueprints ====================
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'defaultServings', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'defaultServings',
+          'preferredVoiceId',
+          'defaultPhone',
+          'defaultAddress',
+          'defaultCity',
+          'defaultPincode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.defaultServings is number && data.defaultServings >= 1 && data.defaultServings <= 24
+        && (!('preferredVoiceId' in data) || (data.preferredVoiceId is string && data.preferredVoiceId.size() <= 160))
+        && (!('defaultPhone' in data) || (data.defaultPhone is string && data.defaultPhone.size() <= 24))
+        && (!('defaultAddress' in data) || (data.defaultAddress is string && data.defaultAddress.size() <= 240))
+        && (!('defaultCity' in data) || (data.defaultCity is string && data.defaultCity.size() <= 80))
+        && (!('defaultPincode' in data) || (data.defaultPincode is string && data.defaultPincode.size() <= 12))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidKitchenState(data, userId) {
+      return data.keys().hasAll(['ownerId', 'ownedPantryIds', 'mealPlan', 'cart', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'ownedPantryIds', 'mealPlan', 'cart', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId && isValidId(data.ownerId)
+        && data.ownedPantryIds is list
+        && data.ownedPantryIds.size() <= 100
+        && (data.ownedPantryIds.size() == 0 || (data.ownedPantryIds[0] is string && data.ownedPantryIds[0].size() <= 64))
+        && data.mealPlan is map
+        && data.mealPlan.keys().hasOnly(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])
+        && data.cart is list
+        && data.cart.size() <= 50
+        && (data.cart.size() == 0 || data.cart[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomerMap(cust) {
+      return cust is map
+        && cust.keys().hasAll(['name', 'phone', 'address', 'city', 'pincode'])
+        && cust.keys().hasOnly(['name', 'phone', 'address', 'city', 'pincode'])
+        && cust.name is string && cust.name.size() >= 1 && cust.name.size() <= 100
+        && cust.phone is string && cust.phone.size() >= 7 && cust.phone.size() <= 24
+        && cust.address is string && cust.address.size() >= 3 && cust.address.size() <= 240
+        && cust.city is string && cust.city.size() >= 1 && cust.city.size() <= 80
+        && cust.pincode is string && cust.pincode.size() >= 4 && cust.pincode.size() <= 12;
+    }
+
+    function isValidOrder(data, userId, orderId) {
+      return data.keys().hasAll([
+          'orderId',
+          'ownerId',
+          'transactionRef',
+          'createdAtIso',
+          'createdAt',
+          'items',
+          'subtotal',
+          'deliveryFee',
+          'tax',
+          'total',
+          'paymentMethod',
+          'paymentSummary',
+          'deliverySlot',
+          'customer',
+          'status'
+        ])
+        && data.keys().hasOnly([
+          'orderId',
+          'ownerId',
+          'transactionRef',
+          'createdAtIso',
+          'createdAt',
+          'items',
+          'subtotal',
+          'deliveryFee',
+          'tax',
+          'total',
+          'paymentMethod',
+          'paymentSummary',
+          'deliverySlot',
+          'customer',
+          'status'
+        ])
+        && data.orderId is string && data.orderId == orderId && data.orderId.size() <= 64 && isValidId(data.orderId)
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId && isValidId(data.ownerId)
+        && data.transactionRef is string && data.transactionRef.size() >= 3 && data.transactionRef.size() <= 64
+        && data.createdAtIso is string && data.createdAtIso.size() >= 10 && data.createdAtIso.size() <= 40
+        && data.createdAt is timestamp
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50 && data.items[0] is map
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 500000
+        && data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 5000
+        && data.tax is number && data.tax >= 0 && data.tax <= 100000
+        && data.total is number && data.total >= 0 && data.total <= 600000
+        && data.paymentMethod in ['upi', 'card', 'netbanking', 'cod']
+        && data.paymentSummary is string && data.paymentSummary.size() >= 3 && data.paymentSummary.size() <= 120
+        && data.deliverySlot is string && data.deliverySlot.size() >= 3 && data.deliverySlot.size() <= 80
+        && isValidCustomerMap(data.customer)
+        && data.status in ['Confirmed', 'Preparing', 'Out for Delivery', 'Delivered'];
+    }
+
+    // ==================== Collection Rules ====================
+    match /users/{userId} {
+      // Strictly owner-only PII access; listing all users is forbidden
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update cooking/delivery profile settings
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'email',
+            'photoURL',
+            'defaultServings',
+            'preferredVoiceId',
+            'defaultPhone',
+            'defaultAddress',
+            'defaultCity',
+            'defaultPincode',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      // Subcollection: Kitchen State (docId fixed to 'state')
+      match /kitchen/{docId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'state'
+          && parentUserExists(userId);
+
+        allow list: if false;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'state'
+          && isValidKitchenState(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'state'
+          && isValidKitchenState(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Sync pantry checklist, meal plan, or shopping cart
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownedPantryIds',
+              'mealPlan',
+              'cart',
+              'updatedAt'
+            ])
+          )
+          && parentUserExists(userId);
+
+        allow delete: if false;
+      }
+
+      // Subcollection: Append-only Order History
+      match /orders/{orderId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(orderId)
+          && existing().ownerId == request.auth.uid
+          && parentUserExists(userId);
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid
+          && parentUserExists(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(orderId)
+          && isValidOrder(incoming(), userId, orderId)
+          && incoming().status == 'Confirmed'
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+
+        // Orders are immutable receipts once placed
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

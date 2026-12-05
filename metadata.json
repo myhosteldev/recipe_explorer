@@ -1,0 +1,6 @@
+{
+  "name": "Recipe Explorer",
+  "description": "Discover, cook, and enjoy authentic Andhra & Telangana recipes with dynamic serving scaling, per-dish nutrition charts, weekly meal planning, missing-ingredient direct purchase, meal kits, and an AI Voice Chef.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,359 @@
+import { signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
+import type {
+  CartItem,
+  DayOfWeek,
+  MealSlot,
+  OrderRecord,
+  PaymentMethodType,
+  UserProfileData,
+  WeeklyMealPlan,
+} from '../types';
+
+const ALLOWED_DAYS: DayOfWeek[] = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+const ALLOWED_SLOTS: MealSlot[] = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+const ALLOWED_PAYMENT_METHODS: PaymentMethodType[] = ['upi', 'card', 'netbanking', 'cod'];
+
+function sanitizeId(raw: string, maxLen: number): string {
+  const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, maxLen);
+  return cleaned || `id_${Date.now()}`;
+}
+
+function clampString(val: string | null | undefined, maxLen: number, fallback = ''): string {
+  const trimmed = (val ?? '').trim();
+  if (!trimmed) return fallback;
+  return trimmed.slice(0, maxLen);
+}
+
+function sanitizeCartItems(cart: CartItem[]): Record<string, unknown>[] {
+  return cart.slice(0, 50).map((item) => {
+    const clean: Record<string, unknown> = {
+      key: clampString(item.key, 120, 'item'),
+      kind: item.kind === 'meal-kit' ? 'meal-kit' : 'ingredient',
+      id: clampString(item.id, 80, 'item'),
+      name: clampString(item.name, 120, 'Item'),
+      subtitle: clampString(item.subtitle, 160, ''),
+      unitPrice: Math.max(0, Number(item.unitPrice) || 0),
+      quantity: Math.max(1, Math.min(99, Math.round(Number(item.quantity) || 1))),
+    };
+    if (typeof item.servings === 'number') {
+      clean.servings = Math.max(1, Math.min(24, Math.round(item.servings)));
+    }
+    if (item.region) clean.region = item.region;
+    if (item.category) clean.category = item.category;
+    if (item.aisle) clean.aisle = item.aisle;
+    return clean;
+  });
+}
+
+function sanitizeMealPlan(mealPlan: WeeklyMealPlan): WeeklyMealPlan {
+  const out: WeeklyMealPlan = {
+    Monday: {},
+    Tuesday: {},
+    Wednesday: {},
+    Thursday: {},
+    Friday: {},
+    Saturday: {},
+    Sunday: {},
+  };
+  for (const day of ALLOWED_DAYS) {
+    const dayObj = mealPlan?.[day];
+    if (!dayObj || typeof dayObj !== 'object') continue;
+    for (const slot of ALLOWED_SLOTS) {
+      const entry = dayObj[slot];
+      if (entry && typeof entry.recipeId === 'string' && entry.recipeId.trim()) {
+        out[day][slot] = {
+          recipeId: clampString(entry.recipeId, 80),
+          servings: Math.max(1, Math.min(24, Math.round(Number(entry.servings) || 4))),
+        };
+      }
+    }
+  }
+  return out;
+}
+
+function sanitizePantryIds(ids: string[]): string[] {
+  const unique = Array.from(new Set(ids.filter((id) => typeof id === 'string' && id.trim().length > 0)));
+  return unique.slice(0, 100).map((id) => id.trim().slice(0, 64));
+}
+
+export async function signInWithGoogle(): Promise<User> {
+  const result = await signInWithPopup(auth, googleProvider);
+  return result.user;
+}
+
+export async function signOutFirebase(): Promise<void> {
+  await signOut(auth);
+}
+
+export async function ensureAndLoadUserProfile(user: User): Promise<UserProfileData> {
+  const path = `users/${user.uid}`;
+  const ref = doc(db, 'users', user.uid);
+  try {
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data();
+      return {
+        userId: user.uid,
+        displayName: typeof data.displayName === 'string' ? data.displayName : user.displayName || 'Chef',
+        email: typeof data.email === 'string' ? data.email : user.email || '',
+        photoURL: typeof data.photoURL === 'string' ? data.photoURL : user.photoURL || undefined,
+        defaultServings:
+          typeof data.defaultServings === 'number'
+            ? Math.max(1, Math.min(24, Math.round(data.defaultServings)))
+            : 4,
+        preferredVoiceId:
+          typeof data.preferredVoiceId === 'string' ? data.preferredVoiceId : undefined,
+        defaultPhone: typeof data.defaultPhone === 'string' ? data.defaultPhone : '',
+        defaultAddress: typeof data.defaultAddress === 'string' ? data.defaultAddress : '',
+        defaultCity: typeof data.defaultCity === 'string' ? data.defaultCity : 'Hyderabad',
+        defaultPincode: typeof data.defaultPincode === 'string' ? data.defaultPincode : '',
+      };
+    }
+
+    const displayName = clampString(
+      user.displayName || user.email?.split('@')[0],
+      100,
+      'Telugu Chef'
+    );
+    const email = clampString(user.email, 200, 'user@example.com');
+    const newProfileDoc: Record<string, unknown> = {
+      uid: user.uid,
+      displayName,
+      email,
+      defaultServings: 4,
+      defaultCity: 'Hyderabad',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    if (user.photoURL && user.photoURL.length <= 500) {
+      newProfileDoc.photoURL = user.photoURL;
+    }
+
+    await setDoc(ref, newProfileDoc);
+
+    return {
+      userId: user.uid,
+      displayName,
+      email,
+      photoURL: user.photoURL || undefined,
+      defaultServings: 4,
+      defaultPhone: '',
+      defaultAddress: '',
+      defaultCity: 'Hyderabad',
+      defaultPincode: '',
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function updateUserProfileInFirestore(
+  uid: string,
+  updates: Partial<Omit<UserProfileData, 'userId'>>
+): Promise<void> {
+  const path = `users/${uid}`;
+  const ref = doc(db, 'users', uid);
+  const payload: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+
+  if (typeof updates.displayName === 'string' && updates.displayName.trim()) {
+    payload.displayName = clampString(updates.displayName, 100, 'Telugu Chef');
+  }
+  if (typeof updates.defaultServings === 'number') {
+    payload.defaultServings = Math.max(1, Math.min(24, Math.round(updates.defaultServings)));
+  }
+  if (typeof updates.preferredVoiceId === 'string') {
+    payload.preferredVoiceId = clampString(updates.preferredVoiceId, 160);
+  }
+  if (typeof updates.defaultPhone === 'string') {
+    payload.defaultPhone = clampString(updates.defaultPhone, 24);
+  }
+  if (typeof updates.defaultAddress === 'string') {
+    payload.defaultAddress = clampString(updates.defaultAddress, 240);
+  }
+  if (typeof updates.defaultCity === 'string') {
+    payload.defaultCity = clampString(updates.defaultCity, 80);
+  }
+  if (typeof updates.defaultPincode === 'string') {
+    payload.defaultPincode = clampString(updates.defaultPincode, 12);
+  }
+
+  try {
+    await updateDoc(ref, payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export interface CloudKitchenState {
+  ownedPantryIds: string[];
+  mealPlan: WeeklyMealPlan;
+  cart: CartItem[];
+}
+
+export async function loadKitchenStateFromFirestore(
+  uid: string
+): Promise<CloudKitchenState | null> {
+  const path = `users/${uid}/kitchen/state`;
+  const ref = doc(db, 'users', uid, 'kitchen', 'state');
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    return {
+      ownedPantryIds: Array.isArray(data.ownedPantryIds)
+        ? sanitizePantryIds(data.ownedPantryIds as string[])
+        : [],
+      mealPlan: sanitizeMealPlan((data.mealPlan as WeeklyMealPlan) || ({} as WeeklyMealPlan)),
+      cart: Array.isArray(data.cart) ? (data.cart as CartItem[]).slice(0, 50) : [],
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export async function saveKitchenStateToFirestore(
+  uid: string,
+  state: CloudKitchenState,
+  existsAlready: boolean
+): Promise<void> {
+  const path = `users/${uid}/kitchen/state`;
+  const ref = doc(db, 'users', uid, 'kitchen', 'state');
+  const cleanPantry = sanitizePantryIds(state.ownedPantryIds);
+  const cleanMealPlan = sanitizeMealPlan(state.mealPlan);
+  const cleanCart = sanitizeCartItems(state.cart);
+
+  try {
+    if (existsAlready) {
+      await updateDoc(ref, {
+        ownedPantryIds: cleanPantry,
+        mealPlan: cleanMealPlan,
+        cart: cleanCart,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        ownerId: uid,
+        ownedPantryIds: cleanPantry,
+        mealPlan: cleanMealPlan,
+        cart: cleanCart,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, existsAlready ? OperationType.UPDATE : OperationType.CREATE, path);
+  }
+}
+
+export async function loadOrdersFromFirestore(uid: string): Promise<OrderRecord[]> {
+  const path = `users/${uid}/orders`;
+  try {
+    const q = query(
+      collection(db, 'users', uid, 'orders'),
+      where('ownerId', '==', uid),
+      limit(50)
+    );
+    const snap = await getDocs(q);
+    const loaded: OrderRecord[] = snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        orderId: typeof data.orderId === 'string' ? data.orderId : d.id,
+        transactionRef: typeof data.transactionRef === 'string' ? data.transactionRef : '',
+        createdAt:
+          typeof data.createdAtIso === 'string' ? data.createdAtIso : new Date().toISOString(),
+        items: Array.isArray(data.items) ? (data.items as CartItem[]) : [],
+        subtotal: Number(data.subtotal) || 0,
+        deliveryFee: Number(data.deliveryFee) || 0,
+        tax: Number(data.tax) || 0,
+        total: Number(data.total) || 0,
+        paymentMethod: ALLOWED_PAYMENT_METHODS.includes(data.paymentMethod)
+          ? (data.paymentMethod as PaymentMethodType)
+          : 'upi',
+        paymentSummary: typeof data.paymentSummary === 'string' ? data.paymentSummary : '',
+        deliverySlot:
+          typeof data.deliverySlot === 'string'
+            ? (data.deliverySlot as OrderRecord['deliverySlot'])
+            : 'Express (60–90 mins)',
+        customer: {
+          name: String(data.customer?.name ?? ''),
+          phone: String(data.customer?.phone ?? ''),
+          address: String(data.customer?.address ?? ''),
+          city: String(data.customer?.city ?? ''),
+          pincode: String(data.customer?.pincode ?? ''),
+        },
+        status: typeof data.status === 'string' ? data.status : 'Confirmed',
+      };
+    });
+
+    loaded.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return loaded;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveOrderToFirestore(uid: string, order: OrderRecord): Promise<void> {
+  const safeOrderId = sanitizeId(order.orderId, 64);
+  const path = `users/${uid}/orders/${safeOrderId}`;
+  const ref = doc(db, 'users', uid, 'orders', safeOrderId);
+
+  const safeItems = sanitizeCartItems(order.items);
+  if (safeItems.length === 0) return;
+
+  const paymentMethod: PaymentMethodType = ALLOWED_PAYMENT_METHODS.includes(order.paymentMethod)
+    ? order.paymentMethod
+    : 'upi';
+
+  const payload = {
+    orderId: safeOrderId,
+    ownerId: uid,
+    transactionRef: clampString(order.transactionRef, 64, `TXN-${Date.now()}`),
+    createdAtIso: clampString(order.createdAt, 40, new Date().toISOString()),
+    createdAt: serverTimestamp(),
+    items: safeItems,
+    subtotal: Math.max(0, Math.min(500000, Number(order.subtotal) || 0)),
+    deliveryFee: Math.max(0, Math.min(5000, Number(order.deliveryFee) || 0)),
+    tax: Math.max(0, Math.min(100000, Number(order.tax) || 0)),
+    total: Math.max(0, Math.min(600000, Number(order.total) || 0)),
+    paymentMethod,
+    paymentSummary: clampString(order.paymentSummary, 120, 'Paid online'),
+    deliverySlot: clampString(order.deliverySlot, 80, 'Express (60–90 mins)'),
+    customer: {
+      name: clampString(order.customer.name, 100, 'Customer'),
+      phone: clampString(order.customer.phone, 24, '9999999999').padEnd(7, '0'),
+      address: clampString(order.customer.address, 240, 'Hyderabad Address'),
+      city: clampString(order.customer.city, 80, 'Hyderabad'),
+      pincode: clampString(order.customer.pincode, 12, '500001').padEnd(4, '0'),
+    },
+    status: 'Confirmed',
+  };
+
+  try {
+    await setDoc(ref, payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}

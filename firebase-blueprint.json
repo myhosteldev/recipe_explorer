@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account profile, cooking preferences, and saved doorstep delivery details isolated per authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User full name shown in account and checkout.",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL from Google Auth.",
+          "maxLength": 500
+        },
+        "defaultServings": {
+          "type": "number",
+          "description": "Default number of persons to cook for (1 to 24)."
+        },
+        "preferredVoiceId": {
+          "type": "string",
+          "description": "Preferred Soura Assistant voice identifier.",
+          "maxLength": 160
+        },
+        "defaultPhone": {
+          "type": "string",
+          "description": "Default delivery phone number.",
+          "maxLength": 24
+        },
+        "defaultAddress": {
+          "type": "string",
+          "description": "Default doorstep delivery street address.",
+          "maxLength": 240
+        },
+        "defaultCity": {
+          "type": "string",
+          "description": "Default delivery city.",
+          "maxLength": 80
+        },
+        "defaultPincode": {
+          "type": "string",
+          "description": "Default 6-digit delivery PIN code.",
+          "maxLength": 12
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "defaultServings",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KitchenState": {
+      "title": "Kitchen State",
+      "description": "Synced kitchen pantry checklist, 7-day weekly meal plan, and active shopping cart for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching parent userId.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownedPantryIds": {
+          "type": "array",
+          "description": "List of pantry item IDs checked as available in the user's kitchen (max 100)."
+        },
+        "mealPlan": {
+          "type": "object",
+          "description": "7-day weekly meal planner map keyed by day of week."
+        },
+        "cart": {
+          "type": "array",
+          "description": "Current shopping basket items (max 50)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest sync."
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownedPantryIds",
+        "mealPlan",
+        "cart",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Completed individual item or meal kit doorstep order stored in a user's private orders subcollection.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Unique order identifier matching the document ID.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching parent userId.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "transactionRef": {
+          "type": "string",
+          "description": "Payment transaction reference code.",
+          "maxLength": 64
+        },
+        "createdAtIso": {
+          "type": "string",
+          "description": "ISO timestamp string for order display.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when order was placed."
+        },
+        "items": {
+          "type": "array",
+          "description": "Line items included in this order (1 to 50 items)."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Item subtotal in INR."
+        },
+        "deliveryFee": {
+          "type": "number",
+          "description": "Delivery charge in INR."
+        },
+        "tax": {
+          "type": "number",
+          "description": "GST tax amount in INR."
+        },
+        "total": {
+          "type": "number",
+          "description": "Final order total in INR."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["upi", "card", "netbanking", "cod"],
+          "description": "Payment method selected at checkout."
+        },
+        "paymentSummary": {
+          "type": "string",
+          "description": "Masked payment confirmation summary.",
+          "maxLength": 120
+        },
+        "deliverySlot": {
+          "type": "string",
+          "description": "Selected doorstep delivery window.",
+          "maxLength": 80
+        },
+        "customer": {
+          "type": "object",
+          "description": "Delivery recipient contact and address map."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed", "Preparing", "Out for Delivery", "Delivered"],
+          "description": "Order fulfillment status."
+        }
+      },
+      "required": [
+        "orderId",
+        "ownerId",
+        "transactionRef",
+        "createdAtIso",
+        "createdAt",
+        "items",
+        "subtotal",
+        "deliveryFee",
+        "tax",
+        "total",
+        "paymentMethod",
+        "paymentSummary",
+        "deliverySlot",
+        "customer",
+        "status"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile and default cooking/delivery preferences. Strictly readable and writable only by the authenticated owner."
+    },
+    "/users/{userId}/kitchen/{docId}": {
+      "schema": { "$ref": "#/entities/KitchenState" },
+      "description": "User's synced kitchen pantry ownership, weekly meal planner, and shopping basket (stored at docId 'state')."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Append-only subcollection of a user's doorstep grocery and meal kit orders."
+    }
+  }
+}
