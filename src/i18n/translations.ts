@@ -354,11 +354,15 @@ export const UI_TEXT = {
     removeWord: 'Remove',
     eachWord: 'each',
     itemsSubtotal: 'Items subtotal',
+    bulkOfferSavings: 'Quantity Offer Savings',
     doorstepDelivery: 'Doorstep delivery',
     freeWord: 'Free',
     estimatedGst: 'Estimated GST (5%)',
     totalPayable: 'Total Payable',
     proceedToCheckout: 'Proceed to Checkout',
+    quantityOfferBanner:
+      'More Quantity, Less Price: Buy 2+ packs save 5% · 3+ save 10% · 5+ save 15% (Meal kits save up to 18% for 4–12+ persons)',
+    kitVolumeHint: 'More persons, less per person: 4+ 5% off · 6+ 8% off · 8+ 12% off · 12+ 18% off',
 
     // Checkout Modal
     orderConfirmedTitle: 'Order Confirmed',
@@ -689,11 +693,15 @@ export const UI_TEXT = {
     removeWord: 'తొలగించు',
     eachWord: 'ఒక్కోటి',
     itemsSubtotal: 'వస్తువుల మొత్తం',
+    bulkOfferSavings: 'అధిక పరిమాణం ఆఫర్ తగ్గింపు',
     doorstepDelivery: 'డోర్‌స్టెప్ డెలివరీ',
     freeWord: 'ఉచితం',
     estimatedGst: 'అంచనా జీఎస్టీ (5%)',
     totalPayable: 'చెల్లించాల్సిన మొత్తం',
     proceedToCheckout: 'చెక్‌అవుట్‌కు వెళ్ళండి',
+    quantityOfferBanner:
+      'ఎక్కువ కొంటే తక్కువ ధర: 2+ ప్యాక్‌లపై 5% · 3+ పై 10% · 5+ పై 15% ఆదా (మీల్ కిట్లపై 4–12+ మందికి 18% వరకు తగ్గింపు)',
+    kitVolumeHint: 'ఎక్కువ మందికి కొంటే తక్కువ ధర: 4+ మంది 5% · 6+ 8% · 8+ 12% · 12+ 18% ఆదా',
 
     // Checkout Modal
     orderConfirmedTitle: 'ఆర్డర్ నిర్ధారించబడింది',

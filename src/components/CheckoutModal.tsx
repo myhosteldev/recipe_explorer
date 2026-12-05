@@ -22,7 +22,7 @@ import type {
   OrderRecord,
   PaymentMethodType,
 } from '../types';
-import { formatINR } from '../utils/scaling';
+import { formatINR, getCartItemPricing, summarizeCartPricing } from '../utils/scaling';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_TEXT, localizeDeliverySlot } from '../i18n/translations';
 
@@ -330,7 +330,7 @@ export function CheckoutModal({
 
   if (!open) return null;
 
-  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const { originalSubtotal, finalSubtotal: subtotal, totalSavings } = summarizeCartPricing(items);
   const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
   const tax = Math.round(subtotal * 0.05);
   const total = subtotal + deliveryFee + tax;
@@ -712,16 +712,29 @@ export function CheckoutModal({
                     {t.orderSummary} ({items.reduce((s, i) => s + i.quantity, 0)} {t.itemsWord})
                   </h3>
                   <ul className="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs">
-                    {items.map((item) => (
-                      <li key={item.key} className="flex justify-between gap-2">
-                        <span className="text-[#18191D] truncate">
-                          {item.quantity} × {item.name}
-                        </span>
-                        <span className="font-mono tabular-nums text-[#18191D] shrink-0">
-                          {formatINR(item.unitPrice * item.quantity)}
-                        </span>
-                      </li>
-                    ))}
+                    {items.map((item) => {
+                      const p = getCartItemPricing(item.unitPrice, item.quantity);
+                      return (
+                        <li key={item.key} className="flex justify-between gap-2">
+                          <span className="text-[#18191D] truncate">
+                            {item.quantity} × {item.name}
+                            {p.discountPercent > 0 && (
+                              <span className="ml-1 text-[10px] font-semibold text-[#1E6B43]">
+                                ({p.discountPercent}% {isTelugu ? 'ఆదా' : 'off'})
+                              </span>
+                            )}
+                          </span>
+                          <span className="font-mono tabular-nums text-[#18191D] shrink-0">
+                            {p.savings > 0 && (
+                              <span className="text-[#6E727E] line-through mr-1">
+                                {formatINR(p.originalLineTotal)}
+                              </span>
+                            )}
+                            {formatINR(p.finalLineTotal)}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
 
@@ -729,9 +742,15 @@ export function CheckoutModal({
                   <div className="flex justify-between text-[#5B5E68]">
                     <span>{t.subtotalWord}</span>
                     <span className="font-mono tabular-nums text-[#18191D]">
-                      {formatINR(subtotal)}
+                      {formatINR(originalSubtotal)}
                     </span>
                   </div>
+                  {totalSavings > 0 && (
+                    <div className="flex justify-between text-[#1E6B43] font-medium">
+                      <span>{t.bulkOfferSavings}</span>
+                      <span className="font-mono tabular-nums">-{formatINR(totalSavings)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-[#5B5E68]">
                     <span>{t.deliveryWord}</span>
                     <span className="font-mono tabular-nums text-[#1E6B43] font-medium">
@@ -1010,9 +1029,15 @@ export function CheckoutModal({
                       {t.itemsWord} ({items.reduce((s, i) => s + i.quantity, 0)})
                     </span>
                     <span className="font-mono tabular-nums text-[#18191D]">
-                      {formatINR(subtotal)}
+                      {formatINR(originalSubtotal)}
                     </span>
                   </div>
+                  {totalSavings > 0 && (
+                    <div className="flex justify-between text-[#1E6B43] font-medium">
+                      <span>{t.bulkOfferSavings}</span>
+                      <span className="font-mono tabular-nums">-{formatINR(totalSavings)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-[#5B5E68]">
                     <span>{t.deliveryWord}</span>
                     <span className="font-mono tabular-nums text-[#1E6B43] font-medium">
@@ -1102,19 +1127,32 @@ export function CheckoutModal({
                 <div className="md:col-span-7 bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-4 space-y-2.5">
                   <p className="font-semibold text-[#18191D] text-sm">{t.itemsConfirmed}</p>
                   <ul className="divide-y divide-[#E4E5EA]">
-                    {confirmedOrder.items.map((item) => (
-                      <li key={item.key} className="py-2 flex justify-between gap-2">
-                        <div>
-                          <p className="font-medium text-[#18191D]">
-                            {item.quantity} × {item.name}
-                          </p>
-                          <p className="text-[#5B5E68]">{item.subtitle}</p>
-                        </div>
-                        <span className="font-mono tabular-nums font-semibold text-[#18191D]">
-                          {formatINR(item.unitPrice * item.quantity)}
-                        </span>
-                      </li>
-                    ))}
+                    {confirmedOrder.items.map((item) => {
+                      const p = getCartItemPricing(item.unitPrice, item.quantity);
+                      return (
+                        <li key={item.key} className="py-2 flex justify-between gap-2">
+                          <div>
+                            <p className="font-medium text-[#18191D]">
+                              {item.quantity} × {item.name}
+                              {p.discountPercent > 0 && (
+                                <span className="ml-1.5 text-[11px] text-[#1E6B43] font-semibold">
+                                  ({p.discountPercent}% {isTelugu ? 'ఆదా' : 'off'})
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-[#5B5E68]">{item.subtitle}</p>
+                          </div>
+                          <span className="font-mono tabular-nums font-semibold text-[#18191D] shrink-0">
+                            {p.savings > 0 && (
+                              <span className="text-[#6E727E] font-normal line-through mr-1.5">
+                                {formatINR(p.originalLineTotal)}
+                              </span>
+                            )}
+                            {formatINR(p.finalLineTotal)}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
 

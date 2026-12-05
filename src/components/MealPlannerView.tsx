@@ -23,11 +23,14 @@ import { PANTRY_MAP } from '../data/pantry';
 import {
   calculatePackCount,
   formatINR,
+  getCartItemPricing,
   getMealKitPrice,
+  summarizeCartPricing,
 } from '../utils/scaling';
 import { useLanguage } from '../context/LanguageContext';
 import {
   UI_TEXT,
+  localizeAisle,
   localizeCategory,
   localizeDay,
   localizeMealSlot,
@@ -163,17 +166,18 @@ export function MealPlannerView({
         kind: 'ingredient',
         id: i.pantry.id,
         name: i.pantry.name,
-        subtitle: `${i.pantry.packSize} · ${i.pantry.aisle}`,
+        subtitle: `${i.pantry.packSize} · ${localizeAisle(i.pantry.aisle, lang)}`,
         unitPrice: i.pantry.price,
         quantity: i.packsNeeded,
         aisle: i.pantry.aisle,
       }));
-  }, [consolidatedIngredients]);
+  }, [consolidatedIngredients, lang]);
 
-  const missingWeeklyTotal = useMemo(
-    () => missingWeeklyCartItems.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0),
+  const missingWeeklyPricing = useMemo(
+    () => summarizeCartPricing(missingWeeklyCartItems),
     [missingWeeklyCartItems]
   );
+  const missingWeeklyTotal = missingWeeklyPricing.finalSubtotal;
 
   const weeklyMealKitItems = useMemo<CartItem[]>(() => {
     return plannedEntries.map(({ recipe, servings }) => {
@@ -518,16 +522,29 @@ export function MealPlannerView({
                     </p>
                   </div>
                 </div>
-                {!item.owned && (
-                  <div className="text-right font-mono tabular-nums shrink-0">
-                    <p className="text-xs font-semibold text-[#18191D]">
-                      {formatINR(item.pantry.price * item.packsNeeded)}
-                    </p>
-                    <p className="text-[10px] text-[#5B5E68]">
-                      {item.packsNeeded} × {item.pantry.packSize}
-                    </p>
-                  </div>
-                )}
+                {!item.owned && (() => {
+                  const packPricing = getCartItemPricing(item.pantry.price, item.packsNeeded);
+                  return (
+                    <div className="text-right font-mono tabular-nums shrink-0">
+                      <p className="text-xs font-semibold text-[#18191D]">
+                        {packPricing.savings > 0 && (
+                          <span className="text-[#6E727E] font-normal line-through mr-1">
+                            {formatINR(packPricing.originalLineTotal)}
+                          </span>
+                        )}
+                        {formatINR(packPricing.finalLineTotal)}
+                      </p>
+                      <p className="text-[10px] text-[#5B5E68]">
+                        {item.packsNeeded} × {item.pantry.packSize}
+                        {packPricing.discountPercent > 0 && (
+                          <span className="text-[#1E6B43] font-semibold ml-1">
+                            ({packPricing.discountPercent}% {isTelugu ? 'ఆదా' : 'off'})
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  );
+                })()}
               </label>
             ))}
           </div>

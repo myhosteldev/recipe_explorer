@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import {
   Check,
+  Minus,
   Package,
+  Plus,
   Receipt,
   Search,
   ShoppingBag,
+  Tag,
   Zap,
 } from 'lucide-react';
 import type {
@@ -17,7 +20,7 @@ import type {
 } from '../types';
 import { PANTRY_ITEMS } from '../data/pantry';
 import { ALL_RECIPES, getRecipeImage } from '../data/recipes';
-import { formatINR, getMealKitPrice } from '../utils/scaling';
+import { formatINR, getCartItemPricing, getMealKitPricing } from '../utils/scaling';
 import { useLanguage } from '../context/LanguageContext';
 import {
   UI_TEXT,
@@ -71,6 +74,15 @@ export function GroceryMarketView({
   const [kitRegion, setKitRegion] = useState<'All' | Region>('All');
   const [kitDietary, setKitDietary] = useState<'All' | DietaryType>('All');
   const [kitServings, setKitServings] = useState(4);
+  const [itemQtyMap, setItemQtyMap] = useState<Record<string, number>>({});
+
+  const getPackQty = (id: string) => itemQtyMap[id] ?? 1;
+  const adjustPackQty = (id: string, delta: number) => {
+    setItemQtyMap((prev) => ({
+      ...prev,
+      [id]: Math.max(1, Math.min(20, (prev[id] ?? 1) + delta)),
+    }));
+  };
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -223,7 +235,7 @@ export function GroceryMarketView({
 
                 <div className="inline-flex items-center gap-1.5 text-xs">
                   <span className="text-[#5B5E68] font-medium">{t.packForLabel}</span>
-                  {[2, 4, 6, 8].map((n) => (
+                  {[2, 4, 6, 8, 12].map((n) => (
                     <button
                       key={n}
                       type="button"
@@ -242,6 +254,13 @@ export function GroceryMarketView({
             )}
           </div>
         )}
+
+        {tab !== 'orders' && (
+          <div className="flex items-center gap-2 bg-[#ECF6F0] border border-[#1E6B43]/20 rounded-xl px-4 py-2.5 text-xs text-[#1E6B43] font-medium">
+            <Tag className="w-3.5 h-3.5 shrink-0" />
+            <span>{t.quantityOfferBanner}</span>
+          </div>
+        )}
       </div>
 
       {/* Individual Pantry & Fresh Items Grid */}
@@ -250,6 +269,8 @@ export function GroceryMarketView({
           {filteredItems.map((item) => {
             const owned = ownedPantryIds.has(item.id);
             const localizedAisle = localizeAisle(item.aisle, lang);
+            const qty = getPackQty(item.id);
+            const pricing = getCartItemPricing(item.price, qty);
             const cartEntry: CartItem = {
               key: `ing:${item.id}`,
               kind: 'ingredient',
@@ -257,7 +278,7 @@ export function GroceryMarketView({
               name: item.name,
               subtitle: `${item.packSize} · ${localizedAisle}`,
               unitPrice: item.price,
-              quantity: 1,
+              quantity: qty,
               aisle: item.aisle,
             };
 
@@ -289,31 +310,79 @@ export function GroceryMarketView({
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#F1F2F6] flex items-center justify-between gap-2">
-                  <span className="font-mono tabular-nums text-lg font-semibold text-[#18191D]">
-                    {formatINR(item.price)}
-                  </span>
+                <div className="space-y-3 pt-3 border-t border-[#F1F2F6]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="font-mono tabular-nums text-lg font-semibold text-[#18191D]">
+                          {formatINR(pricing.finalLineTotal)}
+                        </span>
+                        {pricing.savings > 0 && (
+                          <span className="font-mono tabular-nums text-xs text-[#6E727E] line-through">
+                            {formatINR(pricing.originalLineTotal)}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] font-medium text-[#1E6B43]">
+                        {pricing.discountPercent > 0
+                          ? isTelugu
+                            ? `${formatINR(pricing.effectiveUnitPrice)}/ప్యాక్ · ${pricing.discountPercent}% ఆఫర్`
+                            : `${formatINR(pricing.effectiveUnitPrice)}/pack · ${pricing.discountPercent}% off`
+                          : isTelugu
+                          ? '2+ తీసుకుంటే 5% · 5+ పై 15% తగ్గింపు'
+                          : '2+ save 5% · 5+ save 15%'}
+                      </p>
+                    </div>
 
-                  <div className="flex items-center gap-2">
+                    <div className="inline-flex items-center gap-1 bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg p-0.5">
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${item.name} quantity`}
+                        onClick={() => adjustPackQty(item.id, -1)}
+                        disabled={qty <= 1}
+                        className="w-7 h-7 flex items-center justify-center rounded hover:bg-white disabled:opacity-40 cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="font-mono tabular-nums text-xs font-semibold px-1.5 min-w-[20px] text-center">
+                        {qty}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Increase ${item.name} quantity`}
+                        onClick={() => adjustPackQty(item.id, 1)}
+                        className="w-7 h-7 flex items-center justify-center rounded hover:bg-white cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() =>
                         onAddItemsToCart(
                           [cartEntry],
                           isTelugu
-                            ? `${item.name} కార్ట్‌లో జతచేయబడింది`
-                            : `Added ${item.name} to cart`
+                            ? `${qty} × ${item.name} కార్ట్‌లో జతచేయబడింది`
+                            : `Added ${qty} × ${item.name} to cart`
                         )
                       }
-                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-lg transition-colors cursor-pointer"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>{t.addCartShort}</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => onDirectBuyItems([cartEntry], item.name)}
-                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-lg transition-colors cursor-pointer"
+                      onClick={() =>
+                        onDirectBuyItems(
+                          [cartEntry],
+                          qty > 1 ? `${qty} × ${item.name}` : item.name
+                        )
+                      }
+                      className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-lg transition-colors cursor-pointer"
                     >
                       <Zap className="w-3.5 h-3.5" />
                       <span>{t.buyNow}</span>
@@ -331,7 +400,7 @@ export function GroceryMarketView({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredKits.map((recipe) => {
             const meta = getLocalizedRecipeMeta(recipe, lang);
-            const kitPrice = getMealKitPrice(recipe, kitServings);
+            const kitPricing = getMealKitPricing(recipe, kitServings);
             const kitEntry: CartItem = {
               key: `kit:${recipe.id}:${kitServings}`,
               kind: 'meal-kit',
@@ -340,7 +409,7 @@ export function GroceryMarketView({
               subtitle: isTelugu
                 ? `${localizeRegion(recipe.region, lang)} · ${localizePersons(kitServings, lang)}`
                 : `${recipe.region} · Serves ${kitServings} persons`,
-              unitPrice: kitPrice,
+              unitPrice: kitPricing.finalTotal,
               quantity: 1,
               servings: kitServings,
               region: recipe.region,
@@ -388,12 +457,24 @@ export function GroceryMarketView({
 
                   <div className="pt-3 border-t border-[#F1F2F6] flex items-center justify-between gap-2">
                     <div>
-                      <p className="font-mono tabular-nums text-lg font-semibold text-[#18191D]">
-                        {formatINR(kitPrice)}
-                      </p>
+                      <div className="flex items-baseline gap-1.5">
+                        <p className="font-mono tabular-nums text-lg font-semibold text-[#18191D]">
+                          {formatINR(kitPricing.finalTotal)}
+                        </p>
+                        {kitPricing.savings > 0 && (
+                          <span className="font-mono tabular-nums text-xs text-[#6E727E] line-through">
+                            {formatINR(kitPricing.originalTotal)}
+                          </span>
+                        )}
+                      </div>
                       <p className="font-mono tabular-nums text-[11px] text-[#1E6B43]">
-                        {formatINR(Math.round(kitPrice / kitServings))}
+                        {formatINR(kitPricing.perPersonFinal)}
                         {t.perPersonSuffix}
+                        {kitPricing.discountPercent > 0 && (
+                          <span className="font-sans font-semibold ml-1">
+                            · {kitPricing.discountPercent}% {isTelugu ? 'ఆదా' : 'off'}
+                          </span>
+                        )}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -480,22 +561,30 @@ export function GroceryMarketView({
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 text-sm">
                   <div className="md:col-span-7 space-y-2">
-                    {order.items.map((item) => (
-                      <div
-                        key={item.key}
-                        className="flex items-baseline justify-between gap-2 text-xs"
-                      >
-                        <span className="text-[#18191D] font-medium">
-                          {item.quantity} × {item.name}
-                          <span className="text-[#5B5E68] font-normal ml-1.5">
-                            ({item.subtitle})
+                    {order.items.map((item) => {
+                      const p = getCartItemPricing(item.unitPrice, item.quantity);
+                      return (
+                        <div
+                          key={item.key}
+                          className="flex items-baseline justify-between gap-2 text-xs"
+                        >
+                          <span className="text-[#18191D] font-medium">
+                            {item.quantity} × {item.name}
+                            <span className="text-[#5B5E68] font-normal ml-1.5">
+                              ({item.subtitle})
+                            </span>
                           </span>
-                        </span>
-                        <span className="font-mono tabular-nums text-[#18191D]">
-                          {formatINR(item.unitPrice * item.quantity)}
-                        </span>
-                      </div>
-                    ))}
+                          <span className="font-mono tabular-nums text-[#18191D] shrink-0">
+                            {p.savings > 0 && (
+                              <span className="text-[#6E727E] line-through mr-1">
+                                {formatINR(p.originalLineTotal)}
+                              </span>
+                            )}
+                            {formatINR(p.finalLineTotal)}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   <div className="md:col-span-5 bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-4 space-y-1.5 text-xs">

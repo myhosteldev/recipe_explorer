@@ -17,8 +17,10 @@ import { DEFAULT_OWNED_STAPLE_IDS, PANTRY_MAP } from '../data/pantry';
 import {
   calculatePackCount,
   formatINR,
-  getMealKitPrice,
+  getCartItemPricing,
+  getMealKitPricing,
   getScaledIngredientDisplay,
+  summarizeCartPricing,
 } from '../utils/scaling';
 import { getStepTiming } from '../utils/recipeBot';
 import { useLanguage } from '../context/LanguageContext';
@@ -110,7 +112,7 @@ export function RecipeDetailView({
     () => getLocalizedScaledSteps(recipe, servings, lang),
     [recipe, servings, lang]
   );
-  const kitPrice = useMemo(() => getMealKitPrice(recipe, servings), [recipe, servings]);
+  const kitPricing = useMemo(() => getMealKitPricing(recipe, servings), [recipe, servings]);
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
 
   useEffect(() => {
@@ -177,8 +179,8 @@ export function RecipeDetailView({
     return Array.from(byId.values());
   }, [missingRows, lang]);
 
-  const missingSubtotal = useMemo(
-    () => missingCartItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+  const missingPricing = useMemo(
+    () => summarizeCartPricing(missingCartItems),
     [missingCartItems]
   );
 
@@ -346,14 +348,47 @@ export function RecipeDetailView({
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-mono tabular-nums text-xl font-semibold text-[#18191D]">
-                    {formatINR(kitPrice)}
-                  </p>
+                  <div className="flex items-baseline justify-end gap-1.5">
+                    {kitPricing.savings > 0 && (
+                      <span className="font-mono tabular-nums text-xs text-[#6E727E] line-through">
+                        {formatINR(kitPricing.originalTotal)}
+                      </span>
+                    )}
+                    <p className="font-mono tabular-nums text-xl font-semibold text-[#18191D]">
+                      {formatINR(kitPricing.finalTotal)}
+                    </p>
+                  </div>
                   <p className="font-mono tabular-nums text-[11px] text-[#1E6B43]">
-                    {formatINR(Math.round(kitPrice / servings))}
+                    {formatINR(kitPricing.perPersonFinal)}
                     {t.perPersonSuffix}
+                    {kitPricing.savings > 0 && (
+                      <span className="line-through text-[#6E727E] ml-1.5">
+                        {formatINR(kitPricing.perPersonOriginal)}
+                      </span>
+                    )}
                   </p>
                 </div>
+              </div>
+
+              <div className="rounded-lg bg-[#ECF6F0] border border-[#1E6B43]/20 px-3 py-2 text-[11px] text-[#1E6B43] font-medium">
+                {kitPricing.discountPercent > 0 ? (
+                  <span>
+                    {isTelugu
+                      ? `${kitPricing.discountPercent}% అధిక పరిమాణ ఆఫర్ · ${formatINR(kitPricing.savings)} ఆదా`
+                      : `${kitPricing.discountPercent}% Volume Offer applied · Save ${formatINR(kitPricing.savings)}`}
+                    {kitPricing.nextTier && (
+                      <span className="text-[#5B5E68] font-normal">
+                        {' '}
+                        ·{' '}
+                        {isTelugu
+                          ? `${kitPricing.nextTier.minServings}+ మందికి ${kitPricing.nextTier.discountPercent}% ఆదా`
+                          : `${kitPricing.nextTier.minServings}+ persons get ${kitPricing.nextTier.discountPercent}% off`}
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <span className="text-[#18191D] font-normal">{t.kitVolumeHint}</span>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -532,12 +567,26 @@ export function RecipeDetailView({
                         <>
                           <span className="text-[#A92F14] font-semibold">{t.missingWord}</span>
                           <span aria-hidden="true">·</span>
-                          {row.pantry && (
-                            <span className="font-mono tabular-nums">
-                              {row.packsNeeded} × {row.pantry.packSize} (
-                              {formatINR(row.estimatedCost)})
-                            </span>
-                          )}
+                          {row.pantry && (() => {
+                            const packPricing = getCartItemPricing(row.pantry.price, row.packsNeeded);
+                            return (
+                              <span className="font-mono tabular-nums">
+                                {row.packsNeeded} × {row.pantry.packSize} (
+                                {packPricing.savings > 0 && (
+                                  <span className="line-through text-[#6E727E] mr-1">
+                                    {formatINR(packPricing.originalLineTotal)}
+                                  </span>
+                                )}
+                                {formatINR(packPricing.finalLineTotal)}
+                                {packPricing.discountPercent > 0 && (
+                                  <span className="text-[#1E6B43] font-semibold ml-1">
+                                    · {packPricing.discountPercent}% {isTelugu ? 'ఆదా' : 'off'}
+                                  </span>
+                                )}
+                                )
+                              </span>
+                            );
+                          })()}
                         </>
                       )}
                       {row.displayNote && (
@@ -603,9 +652,25 @@ export function RecipeDetailView({
                       {t.scaledPacksFor} {localizePersons(servings, lang)}
                     </p>
                   </div>
-                  <p className="font-mono tabular-nums text-lg font-semibold text-[#18191D]">
-                    {formatINR(missingSubtotal)}
-                  </p>
+                  <div className="text-right">
+                    <div className="flex items-baseline justify-end gap-1.5">
+                      {missingPricing.totalSavings > 0 && (
+                        <span className="font-mono tabular-nums text-xs text-[#6E727E] line-through">
+                          {formatINR(missingPricing.originalSubtotal)}
+                        </span>
+                      )}
+                      <p className="font-mono tabular-nums text-lg font-semibold text-[#18191D]">
+                        {formatINR(missingPricing.finalSubtotal)}
+                      </p>
+                    </div>
+                    {missingPricing.totalSavings > 0 && (
+                      <p className="text-[11px] font-medium text-[#1E6B43]">
+                        {isTelugu
+                          ? `బల్క్ ఆదా: ${formatINR(missingPricing.totalSavings)}`
+                          : `Quantity savings: ${formatINR(missingPricing.totalSavings)}`}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

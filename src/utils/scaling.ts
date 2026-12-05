@@ -164,12 +164,119 @@ export function scaleNutrition(nutrition: NutritionInfo, multiplier: number): Nu
   };
 }
 
+export interface MealKitPricing {
+  originalTotal: number;
+  finalTotal: number;
+  savings: number;
+  discountPercent: number;
+  perPersonOriginal: number;
+  perPersonFinal: number;
+  nextTier?: { minServings: number; discountPercent: number };
+}
+
+export function getMealKitPricing(recipe: Recipe, servings: number): MealKitPricing {
+  const safeServings = Math.max(1, Math.round(servings));
+  const originalTotal = Math.round(recipe.kitPricePerServing * safeServings);
+  let discountPercent = 0;
+  let nextTier: { minServings: number; discountPercent: number } | undefined;
+
+  if (safeServings >= 12) {
+    discountPercent = 18;
+  } else if (safeServings >= 8) {
+    discountPercent = 12;
+    nextTier = { minServings: 12, discountPercent: 18 };
+  } else if (safeServings >= 6) {
+    discountPercent = 8;
+    nextTier = { minServings: 8, discountPercent: 12 };
+  } else if (safeServings >= 4) {
+    discountPercent = 5;
+    nextTier = { minServings: 6, discountPercent: 8 };
+  } else {
+    nextTier = { minServings: 4, discountPercent: 5 };
+  }
+
+  const finalTotal = Math.round(originalTotal * (1 - discountPercent / 100));
+  const savings = Math.max(0, originalTotal - finalTotal);
+
+  return {
+    originalTotal,
+    finalTotal,
+    savings,
+    discountPercent,
+    perPersonOriginal: Math.round(recipe.kitPricePerServing),
+    perPersonFinal: Math.round(finalTotal / safeServings),
+    nextTier,
+  };
+}
+
 export function getMealKitPrice(recipe: Recipe, servings: number): number {
-  // Subtle family-pack volume savings for 6+ persons
-  const raw = recipe.kitPricePerServing * servings;
-  if (servings >= 8) return Math.round(raw * 0.92);
-  if (servings >= 6) return Math.round(raw * 0.95);
-  return Math.round(raw);
+  return getMealKitPricing(recipe, servings).finalTotal;
+}
+
+export interface CartItemPricing {
+  unitPrice: number;
+  effectiveUnitPrice: number;
+  originalLineTotal: number;
+  finalLineTotal: number;
+  savings: number;
+  discountPercent: number;
+  nextTier?: { minQty: number; discountPercent: number };
+}
+
+export function getCartItemPricing(unitPrice: number, quantity: number): CartItemPricing {
+  const safeQty = Math.max(1, Math.round(quantity));
+  const originalLineTotal = Math.round(unitPrice * safeQty);
+  let discountPercent = 0;
+  let nextTier: { minQty: number; discountPercent: number } | undefined;
+
+  if (safeQty >= 5) {
+    discountPercent = 15;
+  } else if (safeQty >= 3) {
+    discountPercent = 10;
+    nextTier = { minQty: 5, discountPercent: 15 };
+  } else if (safeQty >= 2) {
+    discountPercent = 5;
+    nextTier = { minQty: 3, discountPercent: 10 };
+  } else {
+    nextTier = { minQty: 2, discountPercent: 5 };
+  }
+
+  const finalLineTotal = Math.round(originalLineTotal * (1 - discountPercent / 100));
+  const savings = Math.max(0, originalLineTotal - finalLineTotal);
+  const effectiveUnitPrice = Math.round(finalLineTotal / safeQty);
+
+  return {
+    unitPrice,
+    effectiveUnitPrice,
+    originalLineTotal,
+    finalLineTotal,
+    savings,
+    discountPercent,
+    nextTier,
+  };
+}
+
+export interface CartPricingSummary {
+  originalSubtotal: number;
+  finalSubtotal: number;
+  totalSavings: number;
+}
+
+export function summarizeCartPricing(
+  items: ReadonlyArray<{ unitPrice: number; quantity: number }>
+): CartPricingSummary {
+  let originalSubtotal = 0;
+  let finalSubtotal = 0;
+  for (const item of items) {
+    const p = getCartItemPricing(item.unitPrice, item.quantity);
+    originalSubtotal += p.originalLineTotal;
+    finalSubtotal += p.finalLineTotal;
+  }
+  return {
+    originalSubtotal,
+    finalSubtotal,
+    totalSavings: Math.max(0, originalSubtotal - finalSubtotal),
+  };
 }
 
 export function formatINR(amount: number): string {

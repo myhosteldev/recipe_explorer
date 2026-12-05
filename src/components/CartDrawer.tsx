@@ -1,6 +1,6 @@
 import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import type { CartItem } from '../types';
-import { formatINR } from '../utils/scaling';
+import { formatINR, getCartItemPricing, summarizeCartPricing } from '../utils/scaling';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_TEXT } from '../i18n/translations';
 
@@ -26,7 +26,7 @@ export function CartDrawer({
   onClearCart,
   onProceedToCheckout,
 }: CartDrawerProps) {
-  const { lang } = useLanguage();
+  const { lang, isTelugu } = useLanguage();
   const t = UI_TEXT[lang];
 
   if (!open) return null;
@@ -34,7 +34,7 @@ export function CartDrawer({
   const kits = items.filter((i) => i.kind === 'meal-kit');
   const ingredients = items.filter((i) => i.kind === 'ingredient');
 
-  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const { originalSubtotal, finalSubtotal: subtotal, totalSavings } = summarizeCartPricing(items);
   const deliveryFee = subtotal === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
   const tax = Math.round(subtotal * 0.05);
   const total = subtotal + deliveryFee + tax;
@@ -49,61 +49,96 @@ export function CartDrawer({
           {title} ({groupItems.length})
         </h3>
         <ul className="space-y-3">
-          {groupItems.map((item) => (
-            <li
-              key={item.key}
-              className="flex items-start justify-between gap-3 bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-3"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-[#18191D] leading-snug">{item.name}</p>
-                <p className="text-xs text-[#5B5E68] mt-0.5">{item.subtitle}</p>
-                <div className="flex items-center gap-3 mt-2">
-                  <div className="inline-flex items-center gap-1 bg-white border border-[#E4E5EA] rounded-lg p-0.5">
+          {groupItems.map((item) => {
+            const pricing = getCartItemPricing(item.unitPrice, item.quantity);
+            return (
+              <li
+                key={item.key}
+                className="flex items-start justify-between gap-3 bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#18191D] leading-snug">{item.name}</p>
+                  <p className="text-xs text-[#5B5E68] mt-0.5">{item.subtitle}</p>
+                  <div className="flex flex-wrap items-center gap-3 mt-2">
+                    <div className="inline-flex items-center gap-1 bg-white border border-[#E4E5EA] rounded-lg p-0.5">
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${item.name} quantity`}
+                        onClick={() => onUpdateQuantity(item.key, -1)}
+                        className="w-6 h-6 flex items-center justify-center rounded hover:bg-[#F1F2F6] cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="font-mono tabular-nums text-xs font-semibold px-2">
+                        {item.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Increase ${item.name} quantity`}
+                        onClick={() => onUpdateQuantity(item.key, 1)}
+                        className="w-6 h-6 flex items-center justify-center rounded hover:bg-[#F1F2F6] cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+
                     <button
                       type="button"
-                      aria-label={`Decrease ${item.name} quantity`}
-                      onClick={() => onUpdateQuantity(item.key, -1)}
-                      className="w-6 h-6 flex items-center justify-center rounded hover:bg-[#F1F2F6] cursor-pointer"
+                      onClick={() => onRemoveItem(item.key)}
+                      aria-label={`Remove ${item.name}`}
+                      className="text-xs text-[#6E727E] hover:text-[#A92F14] inline-flex items-center gap-1 cursor-pointer"
                     >
-                      <Minus className="w-3 h-3" />
-                    </button>
-                    <span className="font-mono tabular-nums text-xs font-semibold px-2">
-                      {item.quantity}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Increase ${item.name} quantity`}
-                      onClick={() => onUpdateQuantity(item.key, 1)}
-                      className="w-6 h-6 flex items-center justify-center rounded hover:bg-[#F1F2F6] cursor-pointer"
-                    >
-                      <Plus className="w-3 h-3" />
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{t.removeWord}</span>
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onRemoveItem(item.key)}
-                    aria-label={`Remove ${item.name}`}
-                    className="text-xs text-[#6E727E] hover:text-[#A92F14] inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>{t.removeWord}</span>
-                  </button>
+                  {pricing.discountPercent > 0 ? (
+                    <p className="text-[11px] font-medium text-[#1E6B43] mt-1.5">
+                      {isTelugu
+                        ? `${pricing.discountPercent}% ఆదా · ${formatINR(pricing.savings)} తగ్గింపు`
+                        : `${pricing.discountPercent}% bulk offer · Save ${formatINR(pricing.savings)}`}
+                      {pricing.nextTier && (
+                        <span className="text-[#5B5E68] font-normal">
+                          {' '}
+                          ·{' '}
+                          {isTelugu
+                            ? `${pricing.nextTier.minQty}+ తీసుకుంటే ${pricing.nextTier.discountPercent}% ఆదా`
+                            : `Add ${pricing.nextTier.minQty - item.quantity} more for ${pricing.nextTier.discountPercent}% off`}
+                        </span>
+                      )}
+                    </p>
+                  ) : (
+                    pricing.nextTier && (
+                      <p className="text-[11px] text-[#5B5E68] mt-1.5">
+                        {isTelugu
+                          ? `మరో ${pricing.nextTier.minQty - item.quantity} జతచేస్తే ${pricing.nextTier.discountPercent}% తగ్గింపు`
+                          : `Add ${pricing.nextTier.minQty - item.quantity} more for ${pricing.nextTier.discountPercent}% off`}
+                      </p>
+                    )
+                  )}
                 </div>
-              </div>
 
-              <div className="text-right font-mono tabular-nums shrink-0">
-                <p className="text-sm font-semibold text-[#18191D]">
-                  {formatINR(item.unitPrice * item.quantity)}
-                </p>
-                {item.quantity > 1 && (
-                  <p className="text-[11px] text-[#5B5E68]">
-                    {formatINR(item.unitPrice)} {t.eachWord}
-                  </p>
-                )}
-              </div>
-            </li>
-          ))}
+                <div className="text-right font-mono tabular-nums shrink-0">
+                  <div className="flex items-baseline justify-end gap-1.5">
+                    {pricing.savings > 0 && (
+                      <span className="text-[11px] text-[#6E727E] line-through">
+                        {formatINR(pricing.originalLineTotal)}
+                      </span>
+                    )}
+                    <p className="text-sm font-semibold text-[#18191D]">
+                      {formatINR(pricing.finalLineTotal)}
+                    </p>
+                  </div>
+                  {item.quantity > 1 && (
+                    <p className="text-[11px] text-[#5B5E68]">
+                      {formatINR(pricing.effectiveUnitPrice)} {t.eachWord}
+                    </p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </div>
     );
@@ -196,9 +231,15 @@ export function CartDrawer({
               <div className="flex justify-between text-[#5B5E68]">
                 <span>{t.itemsSubtotal}</span>
                 <span className="font-mono tabular-nums text-[#18191D]">
-                  {formatINR(subtotal)}
+                  {formatINR(originalSubtotal)}
                 </span>
               </div>
+              {totalSavings > 0 && (
+                <div className="flex justify-between text-[#1E6B43] font-medium">
+                  <span>{t.bulkOfferSavings}</span>
+                  <span className="font-mono tabular-nums">-{formatINR(totalSavings)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-[#5B5E68]">
                 <span>{t.doorstepDelivery}</span>
                 <span className="font-mono tabular-nums text-[#1E6B43] font-medium">
