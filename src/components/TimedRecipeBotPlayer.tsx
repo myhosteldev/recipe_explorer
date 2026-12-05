@@ -406,11 +406,11 @@ export function TimedRecipeBotPlayer({
       : 0;
 
   return (
-    <div className="bg-[#1C1510] text-white rounded-2xl p-6 space-y-4">
+    <div className="bg-[#18191D] text-white rounded-2xl p-6 space-y-4">
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs text-[#D5C9BE] font-medium">{t.timedBotHeader}</p>
+          <p className="text-xs text-[#D4D6DE] font-medium">{t.timedBotHeader}</p>
           <h2 className="font-display text-xl font-semibold text-white mt-0.5 flex items-center gap-2.5">
             <span>
               {t.stepWord} {activeStepIndex + 1} {t.ofWord} {scaledSteps.length}
@@ -429,8 +429,8 @@ export function TimedRecipeBotPlayer({
               onClick={() => setPacingMode('kitchen')}
               className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors ${
                 pacingMode === 'kitchen'
-                  ? 'bg-[#C84B14] text-white font-semibold'
-                  : 'text-[#E5DDD5] hover:text-white'
+                  ? 'bg-[#A92F14] text-white font-semibold'
+                  : 'text-[#E6E8EE] hover:text-white'
               }`}
             >
               {t.kitchenTime}
@@ -440,8 +440,8 @@ export function TimedRecipeBotPlayer({
               onClick={() => setPacingMode('preview')}
               className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors ${
                 pacingMode === 'preview'
-                  ? 'bg-[#C84B14] text-white font-semibold'
-                  : 'text-[#E5DDD5] hover:text-white'
+                  ? 'bg-[#A92F14] text-white font-semibold'
+                  : 'text-[#E6E8EE] hover:text-white'
               }`}
             >
               {t.quick10s}
@@ -460,8 +460,8 @@ export function TimedRecipeBotPlayer({
                 onClick={() => setSpeechRate(s.val)}
                 className={`px-2 py-1 rounded text-[11px] font-mono cursor-pointer transition-colors ${
                   speechRate === s.val
-                    ? 'bg-white text-[#1C1510] font-semibold'
-                    : 'text-[#E5DDD5] hover:text-white'
+                    ? 'bg-white text-[#18191D] font-semibold'
+                    : 'text-[#E6E8EE] hover:text-white'
                 }`}
               >
                 {s.label}
@@ -478,14 +478,14 @@ export function TimedRecipeBotPlayer({
               onClick={() => setIsVoicePopupOpen((open) => !open)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
                 isVoicePopupOpen
-                  ? 'bg-[#C84B14] border-[#C84B14] text-white'
+                  ? 'bg-[#A92F14] border-[#A92F14] text-white'
                   : 'bg-white/10 border-white/15 text-white hover:bg-white/20'
               }`}
             >
               <Headphones className="w-3.5 h-3.5 text-[#FBD38D] shrink-0" />
               <span className="max-w-[90px] truncate">{activeVoiceShortName}</span>
               <ChevronDown
-                className={`w-3 h-3 text-[#E5DDD5] transition-transform ${
+                className={`w-3 h-3 text-[#E6E8EE] transition-transform ${
                   isVoicePopupOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -495,7 +495,7 @@ export function TimedRecipeBotPlayer({
               <div
                 role="dialog"
                 aria-label={t.voicePopupTitle}
-                className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-3rem)] bg-[#241C16] border border-white/15 rounded-2xl shadow-2xl p-3.5 z-40 space-y-3"
+                className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-3rem)] bg-[#25272E] border border-white/15 rounded-2xl shadow-2xl p-3.5 z-40 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
                   <div className="flex items-center gap-2 min-w-0">
@@ -508,7 +508,7 @@ export function TimedRecipeBotPlayer({
                     <button
                       type="button"
                       onClick={handleTestVoice}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C84B14] hover:bg-[#AD3E0E] text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#A92F14] hover:bg-[#8D2610] text-[11px] font-semibold text-white transition-colors cursor-pointer"
                     >
                       {isTestingVoice ? (
                         <>
@@ -526,7 +526,7 @@ export function TimedRecipeBotPlayer({
                       type="button"
                       aria-label="Close voice selector"
                       onClick={() => setIsVoicePopupOpen(false)}
-                      className="p-1 rounded-lg text-[#D5C9BE] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-lg text-[#D4D6DE] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -535,7 +535,7 @@ export function TimedRecipeBotPlayer({
 
                 <div className="max-h-64 overflow-y-auto space-y-3 pr-0.5">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#B6A99D] px-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#B4B8C4] px-2">
                       {t.studioVoicesGroup}
                     </p>
                     {STUDIO_VOICES.map((sv) => {
@@ -547,13 +547,13 @@ export function TimedRecipeBotPlayer({
                           onClick={() => handleSelectVoice(sv.id)}
                           className={`w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                             isSelected
-                              ? 'bg-[#C84B14]/20 border border-[#C84B14]/60 text-white'
-                              : 'border border-transparent hover:bg-white/8 text-[#F2ECE6]'
+                              ? 'bg-[#A92F14]/20 border border-[#A92F14]/60 text-white'
+                              : 'border border-transparent hover:bg-white/8 text-[#F1F2F6]'
                           }`}
                         >
                           <div className="min-w-0">
                             <p className="text-xs font-medium truncate">{sv.label}</p>
-                            <p className="text-[10px] text-[#B6A99D] truncate">{sv.accent}</p>
+                            <p className="text-[10px] text-[#B4B8C4] truncate">{sv.accent}</p>
                           </div>
                           {isSelected && (
                             <Check className="w-3.5 h-3.5 text-[#FBD38D] shrink-0" />
@@ -565,7 +565,7 @@ export function TimedRecipeBotPlayer({
 
                   {browserVoices.length > 0 && (
                     <div className="space-y-1 pt-2 border-t border-white/10">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#B6A99D] px-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#B4B8C4] px-2">
                         {t.deviceVoicesGroup}
                       </p>
                       {browserVoices.map((bv, idx) => {
@@ -578,13 +578,13 @@ export function TimedRecipeBotPlayer({
                             onClick={() => handleSelectVoice(val)}
                             className={`w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                               isSelected
-                                ? 'bg-[#C84B14]/20 border border-[#C84B14]/60 text-white'
-                                : 'border border-transparent hover:bg-white/8 text-[#F2ECE6]'
+                                ? 'bg-[#A92F14]/20 border border-[#A92F14]/60 text-white'
+                                : 'border border-transparent hover:bg-white/8 text-[#F1F2F6]'
                             }`}
                           >
                             <div className="min-w-0">
                               <p className="text-xs font-medium truncate">{bv.name}</p>
-                              <p className="text-[10px] text-[#B6A99D] truncate">{bv.lang}</p>
+                              <p className="text-[10px] text-[#B4B8C4] truncate">{bv.lang}</p>
                             </div>
                             {isSelected && (
                               <Check className="w-3.5 h-3.5 text-[#FBD38D] shrink-0" />
@@ -603,13 +603,13 @@ export function TimedRecipeBotPlayer({
 
       {/* Current Step Text */}
       <div className="bg-white/8 border border-white/12 rounded-xl p-4 space-y-3">
-        <p className="text-base text-[#FAF6F2] leading-relaxed">
+        <p className="text-base text-[#F8F8FA] leading-relaxed">
           {scaledSteps[activeStepIndex]}
         </p>
 
         {/* Live Status & Step Countdown Progress */}
         {runState === 'idle' && (
-          <p className="text-xs text-[#D5C9BE]">
+          <p className="text-xs text-[#D4D6DE]">
             {t.idleHint1}{' '}
             <button
               type="button"
@@ -658,21 +658,21 @@ export function TimedRecipeBotPlayer({
                   onClick={() => adjustTime(-30)}
                   className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 font-mono text-[11px] cursor-pointer"
                 >
-                  -30s
+                  {isTelugu ? '-30 సెక.' : '-30s'}
                 </button>
                 <button
                   type="button"
                   onClick={() => adjustTime(60)}
                   className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 font-mono text-[11px] cursor-pointer"
                 >
-                  +1m
+                  {isTelugu ? '+1 నిమి.' : '+1m'}
                 </button>
               </div>
             </div>
 
             <div className="h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#C84B14] transition-all duration-500"
+                className="h-full bg-[#A92F14] transition-all duration-500"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -700,7 +700,7 @@ export function TimedRecipeBotPlayer({
             <button
               type="button"
               onClick={handleStart}
-              className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold bg-[#C84B14] hover:bg-[#AD3E0E] text-white rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold bg-[#A92F14] hover:bg-[#8D2610] text-white rounded-lg transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>
@@ -723,7 +723,7 @@ export function TimedRecipeBotPlayer({
                 <button
                   type="button"
                   onClick={handleResume}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#C84B14] hover:bg-[#AD3E0E] text-white rounded-lg transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#A92F14] hover:bg-[#8D2610] text-white rounded-lg transition-colors cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>{t.resumeBtn}</span>
@@ -732,7 +732,7 @@ export function TimedRecipeBotPlayer({
                 <button
                   type="button"
                   onClick={handlePause}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#C84B14] hover:bg-[#AD3E0E] text-white rounded-lg transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#A92F14] hover:bg-[#8D2610] text-white rounded-lg transition-colors cursor-pointer"
                 >
                   <Pause className="w-4 h-4" />
                   <span>{t.pauseBtn}</span>
@@ -764,7 +764,7 @@ export function TimedRecipeBotPlayer({
                 type="button"
                 title={t.stopBtn}
                 onClick={handleStop}
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium text-[#D5C9BE] hover:text-white rounded-lg bg-white/5 hover:bg-white/15 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium text-[#D4D6DE] hover:text-white rounded-lg bg-white/5 hover:bg-white/15 transition-colors cursor-pointer"
               >
                 <Square className="w-3.5 h-3.5" />
                 <span>{t.stopBtn}</span>

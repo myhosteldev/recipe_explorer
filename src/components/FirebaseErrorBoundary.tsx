@@ -53,19 +53,19 @@ export class FirebaseErrorBoundary extends Component<Props, State> {
     }
 
     return (
-      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white border border-[#E5E2DC] rounded-2xl p-7 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-[#FDF1EC] text-[#C84B14] flex items-center justify-center mx-auto">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white border border-[#E4E5EA] rounded-2xl p-7 text-center space-y-4 shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-[#FFF4F0] text-[#A92F14] flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
-          <h1 className="font-display text-2xl font-semibold text-[#1C1510]">
+          <h1 className="font-display text-2xl font-semibold text-[#18191D]">
             Account Sync Interrupted
           </h1>
-          <p className="text-sm text-[#63584F] leading-relaxed">{this.state.message}</p>
+          <p className="text-sm text-[#5B5E68] leading-relaxed">{this.state.message}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-lg transition-colors cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Reload Recipe Explorer</span>

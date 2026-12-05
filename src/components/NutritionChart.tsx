@@ -24,7 +24,7 @@ export function NutritionChart({
   servings,
   dishName,
 }: NutritionChartProps) {
-  const { lang } = useLanguage();
+  const { lang, isTelugu } = useLanguage();
   const t = UI_TEXT[lang];
   const [mode, setMode] = useState<'per-person' | 'total'>('per-person');
 
@@ -48,50 +48,53 @@ export function NutritionChart({
   const carbsDash = (carbsPct / 100) * circumference;
   const fatDash = (fatPct / 100) * circumference;
 
+  const gUnit = isTelugu ? ' గ్రా.' : ' g';
+  const mgUnit = isTelugu ? ' మి.గ్రా.' : ' mg';
+
   const nutrientRows = [
     {
       label: t.proteinLabel,
-      value: `${active.protein} g`,
+      value: `${active.protein}${gUnit}`,
       dv: Math.round((active.protein / DAILY_VALUES.protein) * 100),
-      barColor: 'bg-[#2E5E36]',
+      barColor: 'bg-[#1E6B43]',
     },
     {
       label: t.carbsLabel,
-      value: `${active.carbs} g`,
+      value: `${active.carbs}${gUnit}`,
       dv: Math.round((active.carbs / DAILY_VALUES.carbs) * 100),
-      barColor: 'bg-[#C84B14]',
+      barColor: 'bg-[#A92F14]',
     },
     {
       label: t.fatLabel,
-      value: `${active.fat} g`,
+      value: `${active.fat}${gUnit}`,
       dv: Math.round((active.fat / DAILY_VALUES.fat) * 100),
       barColor: 'bg-[#B7791F]',
     },
     {
       label: t.fiberLabel,
-      value: `${active.fiber} g`,
+      value: `${active.fiber}${gUnit}`,
       dv: Math.round((active.fiber / DAILY_VALUES.fiber) * 100),
-      barColor: 'bg-[#3F7D4C]',
+      barColor: 'bg-[#2D7A52]',
     },
     {
       label: t.sodiumLabel,
-      value: `${active.sodium} mg`,
+      value: `${active.sodium}${mgUnit}`,
       dv: Math.round((active.sodium / DAILY_VALUES.sodium) * 100),
-      barColor: 'bg-[#7A6F66]',
+      barColor: 'bg-[#6E727E]',
     },
   ];
 
   return (
     <section
       aria-label={`Nutrition chart for ${dishName}`}
-      className="bg-white border border-[#E5E2DC] rounded-xl p-5"
+      className="bg-white border border-[#E4E5EA] rounded-xl p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E2DC]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E4E5EA]">
         <div>
-          <h3 className="font-display text-lg font-semibold text-[#1C1510]">
+          <h3 className="font-display text-lg font-semibold text-[#18191D]">
             {t.nutritionChart}
           </h3>
-          <p className="text-xs text-[#63584F] mt-0.5">
+          <p className="text-xs text-[#5B5E68] mt-0.5">
             {mode === 'per-person'
               ? t.perPersonSub
               : `${t.totalBatchSub} ${localizePersons(servings, lang)}`}
@@ -101,7 +104,7 @@ export function NutritionChart({
         <div
           role="tablist"
           aria-label="Nutrition serving display"
-          className="inline-flex items-center p-1 bg-[#F3F2EE] rounded-lg"
+          className="inline-flex items-center p-1 bg-[#F1F2F6] rounded-lg"
         >
           <button
             type="button"
@@ -110,8 +113,8 @@ export function NutritionChart({
             onClick={() => setMode('per-person')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
               mode === 'per-person'
-                ? 'bg-white text-[#1C1510] shadow-xs font-semibold'
-                : 'text-[#63584F] hover:text-[#1C1510]'
+                ? 'bg-white text-[#18191D] shadow-xs font-semibold'
+                : 'text-[#5B5E68] hover:text-[#18191D]'
             }`}
           >
             {t.perPersonTab}
@@ -123,8 +126,8 @@ export function NutritionChart({
             onClick={() => setMode('total')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
               mode === 'total'
-                ? 'bg-white text-[#1C1510] shadow-xs font-semibold'
-                : 'text-[#63584F] hover:text-[#1C1510]'
+                ? 'bg-white text-[#18191D] shadow-xs font-semibold'
+                : 'text-[#5B5E68] hover:text-[#18191D]'
             }`}
           >
             {t.totalTab} ({localizePersons(servings, lang)})
@@ -142,7 +145,7 @@ export function NutritionChart({
                 cy="55"
                 r={radius}
                 fill="none"
-                stroke="#F3F2EE"
+                stroke="#F1F2F6"
                 strokeWidth="12"
               />
               {/* Carbs arc */}
@@ -151,7 +154,7 @@ export function NutritionChart({
                 cy="55"
                 r={radius}
                 fill="none"
-                stroke="#C84B14"
+                stroke="#A92F14"
                 strokeWidth="12"
                 strokeDasharray={`${carbsDash} ${circumference}`}
                 strokeDashoffset={0}
@@ -162,7 +165,7 @@ export function NutritionChart({
                 cy="55"
                 r={radius}
                 fill="none"
-                stroke="#2E5E36"
+                stroke="#1E6B43"
                 strokeWidth="12"
                 strokeDasharray={`${proteinDash} ${circumference}`}
                 strokeDashoffset={-carbsDash}
@@ -180,28 +183,30 @@ export function NutritionChart({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-mono tabular-nums text-xl font-semibold text-[#1C1510] leading-none">
+              <span className="font-mono tabular-nums text-xl font-semibold text-[#18191D] leading-none">
                 {active.calories}
               </span>
-              <span className="text-[11px] text-[#63584F] mt-1">kcal</span>
+              <span className="text-[11px] text-[#5B5E68] mt-1">
+                {isTelugu ? 'కేలరీలు' : 'kcal'}
+              </span>
             </div>
           </div>
 
-          <div className="w-full grid grid-cols-3 gap-2 mt-4 text-center border-t border-[#F3F2EE] pt-3">
+          <div className="w-full grid grid-cols-3 gap-2 mt-4 text-center border-t border-[#F1F2F6] pt-3">
             <div>
-              <p className="text-[11px] text-[#63584F]">{t.carbsShort}</p>
-              <p className="font-mono tabular-nums text-xs font-semibold text-[#C84B14]">
+              <p className="text-[11px] text-[#5B5E68]">{t.carbsShort}</p>
+              <p className="font-mono tabular-nums text-xs font-semibold text-[#A92F14]">
                 {carbsPct}%
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-[#63584F]">{t.proteinLabel}</p>
-              <p className="font-mono tabular-nums text-xs font-semibold text-[#2E5E36]">
+              <p className="text-[11px] text-[#5B5E68]">{t.proteinLabel}</p>
+              <p className="font-mono tabular-nums text-xs font-semibold text-[#1E6B43]">
                 {proteinPct}%
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-[#63584F]">{t.fatShort}</p>
+              <p className="text-[11px] text-[#5B5E68]">{t.fatShort}</p>
               <p className="font-mono tabular-nums text-xs font-semibold text-[#B7791F]">
                 {fatPct}%
               </p>
@@ -216,13 +221,15 @@ export function NutritionChart({
             return (
               <div key={row.label}>
                 <div className="flex items-baseline justify-between text-xs mb-1">
-                  <span className="font-medium text-[#1C1510]">{row.label}</span>
+                  <span className="font-medium text-[#18191D]">{row.label}</span>
                   <div className="flex items-center gap-3 font-mono tabular-nums">
-                    <span className="font-semibold text-[#1C1510]">{row.value}</span>
-                    <span className="text-[#63584F] w-11 text-right">{row.dv}% DV</span>
+                    <span className="font-semibold text-[#18191D]">{row.value}</span>
+                    <span className="text-[#5B5E68] w-14 text-right">
+                      {row.dv}% {isTelugu ? 'రోజువారీ' : 'DV'}
+                    </span>
                   </div>
                 </div>
-                <div className="h-2 w-full bg-[#F3F2EE] rounded-full overflow-hidden">
+                <div className="h-2 w-full bg-[#F1F2F6] rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-200 ${row.barColor}`}
                     style={{ width: `${clampedBar}%` }}

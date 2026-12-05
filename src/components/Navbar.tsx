@@ -34,21 +34,21 @@ export function Navbar({
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E5E2DC]">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E4E5EA]">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-6">
         {/* Zone 1: Single-line Brand lockup */}
         <button
           type="button"
           onClick={() => onChangeView('recipes')}
-          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C84B14] rounded-md cursor-pointer"
+          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A92F14] rounded-md cursor-pointer"
         >
           <img
             src={LOGO_IMAGE}
             alt="Recipe Explorer emblem"
             referrerPolicy="no-referrer"
-            className="w-9 h-9 rounded-full object-cover border border-[#E5E2DC] shrink-0"
+            className="w-9 h-9 rounded-full object-cover border border-[#E4E5EA] shrink-0"
           />
-          <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#1C1510] whitespace-nowrap">
+          <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#18191D] whitespace-nowrap">
             {t.brandName}
           </span>
         </button>
@@ -65,17 +65,17 @@ export function Navbar({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeView(item.id)}
-                className={`relative py-5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C84B14] cursor-pointer ${
+                className={`relative py-5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A92F14] cursor-pointer ${
                   isActive
-                    ? 'text-[#1C1510] font-semibold'
-                    : 'text-[#63584F] hover:text-[#1C1510]'
+                    ? 'text-[#18191D] font-semibold'
+                    : 'text-[#5B5E68] hover:text-[#18191D]'
                 }`}
               >
                 {item.label}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#C84B14]"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#A92F14]"
                   />
                 )}
               </button>
@@ -92,8 +92,8 @@ export function Navbar({
             onClick={() => onChangeView('account')}
             className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               activeView === 'account'
-                ? 'bg-[#1C1510] text-white border-[#1C1510]'
-                : 'bg-[#FAFAF9] hover:bg-[#F3F2EE] text-[#1C1510] border-[#E5E2DC]'
+                ? 'bg-[#18191D] text-white border-[#18191D]'
+                : 'bg-[#F8F8FA] hover:bg-[#F1F2F6] text-[#18191D] border-[#E4E5EA]'
             }`}
           >
             <UserIcon className="w-4 h-4 shrink-0" />
@@ -103,7 +103,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenCart}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C84B14] cursor-pointer"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A92F14] cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" />
             <span className="hidden sm:inline">{t.navCart}</span>
@@ -117,7 +117,7 @@ export function Navbar({
       {/* Mobile single-row scrollable sub-nav */}
       <nav
         aria-label="Mobile navigation"
-        className="flex md:hidden items-center gap-1 px-4 pb-2 overflow-x-auto border-t border-[#F3F2EE]"
+        className="flex md:hidden items-center gap-1 px-4 pb-2 overflow-x-auto border-t border-[#F1F2F6]"
       >
         {navItems.map((item) => {
           const isActive = activeView === item.id;
@@ -128,8 +128,8 @@ export function Navbar({
               onClick={() => onChangeView(item.id)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors ${
                 isActive
-                  ? 'bg-[#F3F2EE] text-[#1C1510] font-semibold'
-                  : 'text-[#63584F]'
+                  ? 'bg-[#F1F2F6] text-[#18191D] font-semibold'
+                  : 'text-[#5B5E68]'
               }`}
             >
               {item.label}

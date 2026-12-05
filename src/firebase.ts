@@ -2,11 +2,12 @@ import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import {
   doc,
-  getDocFromServer,
+  getDoc,
   getFirestore,
   initializeFirestore,
+  setLogLevel,
   type Firestore,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import appletConfig from '../firebase-applet-config.json';
 
 const viteEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
@@ -21,29 +22,33 @@ const firebaseConfig = {
   appId: viteEnv.VITE_FIREBASE_APP_ID?.trim() || appletConfig.appId,
 };
 
+const envProjectId = viteEnv.VITE_FIREBASE_PROJECT_ID?.trim();
+const isSameProject = !envProjectId || envProjectId === appletConfig.projectId;
+const envDbId = viteEnv.VITE_FIREBASE_DATABASE_ID?.trim();
+const isPlaceholderDbId = !envDbId || envDbId === 'default' || envDbId === '(default)';
+
 const firestoreDatabaseId =
-  viteEnv.VITE_FIREBASE_DATABASE_ID?.trim() || appletConfig.firestoreDatabaseId;
+  isSameProject && isPlaceholderDbId
+    ? appletConfig.firestoreDatabaseId
+    : envDbId || appletConfig.firestoreDatabaseId;
 
 const app = initializeApp(firebaseConfig);
 
+// Suppress verbose RestConnection warnings on expected security-rule checks
+setLogLevel('error');
+
 function createFirestoreInstance(): Firestore {
-  // Force standard HTTPS long-polling in browsers to avoid WebChannel streaming blocks
-  // on proxies, firewalls, mobile carriers, and embedded preview iframes.
-  if (typeof window !== 'undefined') {
-    try {
-      return initializeFirestore(
-        app,
-        {
-          experimentalForceLongPolling: true,
-          ignoreUndefinedProperties: true,
-        },
-        firestoreDatabaseId || undefined
-      );
-    } catch {
-      // Fallback if Firestore was already initialized in this runtime
-    }
+  try {
+    return initializeFirestore(
+      app,
+      {
+        ignoreUndefinedProperties: true,
+      },
+      firestoreDatabaseId || undefined
+    );
+  } catch {
+    return firestoreDatabaseId ? getFirestore(app, firestoreDatabaseId) : getFirestore(app);
   }
-  return firestoreDatabaseId ? getFirestore(app, firestoreDatabaseId) : getFirestore(app);
 }
 
 export const db = createFirestoreInstance();
@@ -86,6 +91,7 @@ export function isFirestoreOfflineError(error: unknown): boolean {
     msg.includes('client is offline') ||
     msg.includes('could not reach cloud firestore') ||
     msg.includes('network-request-failed') ||
+    msg.includes('failed to fetch') ||
     msg.includes('unavailable')
   );
 }
@@ -95,6 +101,10 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
+  if (isFirestoreOfflineError(error)) {
+    throw error instanceof Error ? error : new Error(String(error));
+  }
+
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
@@ -119,10 +129,15 @@ export function handleFirestoreError(
 }
 
 async function testConnection(): Promise<void> {
+  if (!firebaseConfig.projectId || !firebaseConfig.apiKey) {
+    console.error('Please check your Firebase configuration.');
+    return;
+  }
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDoc(doc(db, 'test', 'connection'));
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
+    const code = (error as { code?: string })?.code ?? '';
+    if (code === 'not-found' || code === 'invalid-argument') {
       console.error('Please check your Firebase configuration.');
     }
   }

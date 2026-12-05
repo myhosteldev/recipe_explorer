@@ -79,12 +79,18 @@ export function localizeMealSlot(slot: MealSlot, lang: Language): string {
   return map[slot] ?? slot;
 }
 
-export function localizeDeliverySlot(slot: DeliverySlot, lang: Language): string {
-  if (lang === 'en') return slot;
-  const map: Record<DeliverySlot, string> = {
-    'Express (60–90 mins)': 'ఎక్స్‌ప్రెస్ డెలివరీ (60–90 నిమిషాలు)',
-    'Tomorrow Morning (7:00 – 10:00 AM)': 'రేపు ఉదయం (7:00 – 10:00 AM)',
-    'Tomorrow Evening (5:00 – 8:00 PM)': 'రేపు సాయంత్రం (5:00 – 8:00 PM)',
+export function localizeDeliverySlot(slot: DeliverySlot | string, lang: Language): string {
+  if (lang === 'en') {
+    if (slot === 'Express (60–90 mins)') return 'Express (Under 20 mins)';
+    return slot;
+  }
+  const map: Record<string, string> = {
+    'Express (Under 20 mins)': 'ఎక్స్‌ప్రెస్ డెలివరీ (20 నిమి. లోపు)',
+    'Priority Quick (10–14 mins)': 'సూపర్ ఫాస్ట్ డెలివరీ (10–14 నిమిషాలు)',
+    'Instant Dispatch (15–19 mins)': 'తక్షణ డెలివరీ (15–19 నిమిషాలు)',
+    'Express (60–90 mins)': 'ఎక్స్‌ప్రెస్ డెలివరీ (20 నిమి. లోపు)',
+    'Tomorrow Morning (7:00 – 10:00 AM)': 'రేపు ఉదయం (7:00 – 10:00)',
+    'Tomorrow Evening (5:00 – 8:00 PM)': 'రేపు సాయంత్రం (5:00 – 8:00)',
   };
   return map[slot] ?? slot;
 }
@@ -312,7 +318,7 @@ export const UI_TEXT = {
     // Market
     marketTitle: 'Fresh Pantry & Doorstep Meal Kits',
     marketSub:
-      'Shop authentic Andhra & Telangana individual ingredients or pre-portioned meal kits—delivered fresh to your door in 60–90 minutes.',
+      'Shop authentic Andhra & Telangana individual ingredients or pre-portioned meal kits—delivered fresh to your door in under 20 minutes.',
     tabIndividualItems: 'Individual Items',
     tabFullMealKits: 'Full Meal Kits',
     tabOrders: 'Orders',
@@ -337,7 +343,7 @@ export const UI_TEXT = {
 
     // Cart Drawer
     yourBasket: 'Your Basket',
-    freeDeliveryUnlocked: 'Free Express Doorstep Delivery unlocked',
+    freeDeliveryUnlocked: 'Free Under-20-Min Express Delivery unlocked',
     addMoreForFreePrefix: 'Add',
     addMoreForFreeSuffix: 'more for free doorstep delivery',
     basketEmptyTitle: 'Your basket is empty',
@@ -495,9 +501,9 @@ export const UI_TEXT = {
     slowTime: 'సంప్రదాయ వంట (45+ నిమిషాలు)',
     calPerPersonLabel: 'కేలరీలు / వ్యక్తికి',
     anyCalories: 'ఏవైనా కేలరీలు',
-    lightCal: 'తేలికపాటి (200 kcal లోపు)',
-    balancedCal: 'సమతుల్యం (200–350 kcal)',
-    heartyCal: 'సమృద్ధిగా (350+ kcal)',
+    lightCal: 'తేలికపాటి (200 కేలరీల లోపు)',
+    balancedCal: 'సమతుల్యం (200–350 కేలరీలు)',
+    heartyCal: 'సమృద్ధిగా (350+ కేలరీలు)',
     sortByLabel: 'క్రమం',
     sortFeatured: 'ప్రత్యేక క్రమం',
     sortQuickest: 'తక్కువ సమయంలో అయ్యేవి',
@@ -559,7 +565,7 @@ export const UI_TEXT = {
 
     // Nutrition Chart
     nutritionChart: 'పోషకాల చార్ట్',
-    perPersonSub: 'ఒక్కో వ్యక్తికి విలువలు · % రోజువారీ విలువ (2,000 kcal ఆధారం)',
+    perPersonSub: 'ఒక్కో వ్యక్తికి విలువలు · % రోజువారీ విలువ (2,000 కేలరీల ఆధారం)',
     totalBatchSub: 'మొత్తం వంటకానికి పోషకాలు —',
     perPersonTab: 'ఒక్కో వ్యక్తికి',
     totalTab: 'మొత్తం',
@@ -647,7 +653,7 @@ export const UI_TEXT = {
     // Market
     marketTitle: 'తాజా కిరాణా & డోర్‌స్టెప్ మీల్ కిట్లు',
     marketSub:
-      'అసలైన ఆంధ్ర & తెలంగాణ కిరాణా సరుకులు లేదా కొలతలతో సిద్ధం చేసిన మీల్ కిట్లు — 60–90 నిమిషాల్లో మీ ఇంటి వద్దకు.',
+      'అసలైన ఆంధ్ర & తెలంగాణ కిరాణా సరుకులు లేదా కొలతలతో సిద్ధం చేసిన మీల్ కిట్లు — 20 నిమిషాల్లోపు మీ ఇంటి వద్దకు.',
     tabIndividualItems: 'విడి సరుకులు',
     tabFullMealKits: 'పూర్తి మీల్ కిట్లు',
     tabOrders: 'ఆర్డర్లు',
@@ -672,7 +678,7 @@ export const UI_TEXT = {
 
     // Cart Drawer
     yourBasket: 'మీ కార్ట్',
-    freeDeliveryUnlocked: 'ఉచిత ఎక్స్‌ప్రెస్ డెలివరీ లభించింది',
+    freeDeliveryUnlocked: 'ఉచిత 20 నిమి. లోపు ఎక్స్‌ప్రెస్ డెలివరీ లభించింది',
     addMoreForFreePrefix: 'ఉచిత డెలివరీ కోసం మరో',
     addMoreForFreeSuffix: 'జతచేయండి',
     basketEmptyTitle: 'మీ కార్ట్ ఖాళీగా ఉంది',
@@ -685,7 +691,7 @@ export const UI_TEXT = {
     itemsSubtotal: 'వస్తువుల మొత్తం',
     doorstepDelivery: 'డోర్‌స్టెప్ డెలివరీ',
     freeWord: 'ఉచితం',
-    estimatedGst: 'అంచనా GST (5%)',
+    estimatedGst: 'అంచనా జీఎస్టీ (5%)',
     totalPayable: 'చెల్లించాల్సిన మొత్తం',
     proceedToCheckout: 'చెక్‌అవుట్‌కు వెళ్ళండి',
 
@@ -706,24 +712,24 @@ export const UI_TEXT = {
     subtotalWord: 'ఉపమొత్తం',
     deliveryWord: 'డెలివరీ',
     totalWord: 'మొత్తం',
-    chooseUpiApp: 'UPI యాప్ ఎంచుకోండి',
-    enterUpiId: 'UPI ID నమోదు చేయండి',
+    chooseUpiApp: 'యూపీఐ యాప్ ఎంచుకోండి',
+    enterUpiId: 'యూపీఐ ఐడీ నమోదు చేయండి',
     verifyId: 'తనిఖీ చేయి',
-    upiVerifiedMsg: 'UPI ID ధృవీకరించబడింది · తక్షణ చెల్లింపుకు సిద్ధం:',
+    upiVerifiedMsg: 'యూపీఐ ఐడీ ధృవీకరించబడింది · తక్షణ చెల్లింపుకు సిద్ధం:',
     cardNumberLabel: 'కార్డు నంబర్',
     expiryDateLabel: 'గడువు తేదీ',
     nameOnCardLabel: 'కార్డుపై ఉన్న పేరు',
     selectYourBank: 'మీ బ్యాంక్ ఎంచుకోండి',
     payAtDoorstep: 'డెలివరీ సమయంలో చెల్లించండి',
     codNote1: 'మీ తాజా వస్తువులు ఇంటికి వచ్చాక',
-    codNote2: 'నగదుగా లేదా డెలివరీ పార్టనర్ UPI QR ద్వారా చెల్లించండి.',
+    codNote2: 'నగదుగా లేదా డెలివరీ పార్టనర్ యూపీఐ క్యూఆర్ ద్వారా చెల్లించండి.',
     deliveringTo: 'డెలివరీ చిరునామా',
     editWord: 'మార్చు',
     amountPayable: 'చెల్లించాల్సిన మొత్తం',
     doNotCloseWindow: 'మీ చెల్లింపు నిర్ధారణ అవుతోంది, దయచేసి ఈ విండోను మూసివేయవద్దు.',
     thankYouWord: 'ధన్యవాదాలు,',
     scheduledArrival: 'డెలివరీ సమయం:',
-    orderIdLabel: 'ఆర్డర్ ID',
+    orderIdLabel: 'ఆర్డర్ ఐడీ',
     itemsConfirmed: 'నిర్ధారించబడిన వస్తువులు',
     totalPaid: 'మొత్తం చెల్లింపు',
     cancelWord: 'రద్దు చేయి',
@@ -746,16 +752,16 @@ export const UI_TEXT = {
     loginFeature4Title: 'అసలైన తెలుగు వంటకాలు',
     loginFeature4Sub: 'టైమర్ వాయిస్ గైడ్',
     kitchenAccountLabel: 'వంటశాల ఖాతా',
-    signInWithIdTitle: 'యూజర్ ID తో లాగిన్ అవ్వండి',
+    signInWithIdTitle: 'యూజర్ ఐడీ తో లాగిన్ అవ్వండి',
     createAccountTitle: 'మీ వంటశాల ఖాతా సృష్టించండి',
     signInSub:
-      'మీ భోజన ప్రణాళిక, కిరాణా జాబితా మరియు ఆర్డర్లను Google Cloud Firestore లో సురక్షితంగా సింక్ చేయడానికి మీ యూజర్ ID మరియు పాస్‌వర్డ్ నమోదు చేయండి.',
+      'మీ భోజన ప్రణాళిక, కిరాణా జాబితా మరియు ఆర్డర్లను గూగుల్ క్లౌడ్ ఫైర్‌స్టోర్‌లో సురక్షితంగా సింక్ చేయడానికి మీ యూజర్ ఐడీ మరియు పాస్‌వర్డ్ నమోదు చేయండి.',
     registerSub:
-      'మీ వంటకాలు, భోజన ప్రణాళిక మరియు ఆర్డర్లను Google Cloud Firestore లో సేవ్ చేయడానికి ఒక యూజర్ ID మరియు పాస్‌వర్డ్ ఎంచుకోండి.',
-    continueWithGoogleBtn: 'Google తో కొనసాగండి',
+      'మీ వంటకాలు, భోజన ప్రణాళిక మరియు ఆర్డర్లను గూగుల్ క్లౌడ్ ఫైర్‌స్టోర్‌లో సేవ్ చేయడానికి ఒక యూజర్ ఐడీ మరియు పాస్‌వర్డ్ ఎంచుకోండి.',
+    continueWithGoogleBtn: 'గూగుల్‌తో కొనసాగండి',
     tabSignIn: 'లాగిన్',
     tabCreateAccount: 'ఖాతా సృష్టించు',
-    userIdLabel: 'యూజర్ ID',
+    userIdLabel: 'యూజర్ ఐడీ',
     displayNameOptLabel: 'మీ పేరు (ఐచ్ఛికం)',
     passwordLabel: 'పాస్‌వర్డ్',
     passwordPlaceholder: 'పాస్‌వర్డ్ నమోదు చేయండి (కనీసం 6 అక్షరాలు)',
@@ -765,10 +771,10 @@ export const UI_TEXT = {
     creatingAccountBtn: 'ఖాతా సృష్టిస్తోంది…',
     createAccountStartBtn: 'ఖాతా సృష్టించి వంట ప్రారంభించండి',
     exploreGuestBtn: 'అతిథిగా వంటకాలు చూడండి',
-    saltedHashedNote: 'Google Firebase Authentication తో పాస్‌వర్డ్ సురక్షితం',
-    sqliteDbNote: 'మీ భోజన ప్రణాళిక, కిరాణా & ఆర్డర్ల కోసం Google Cloud Firestore',
-    savingToDb: 'Cloud Firestore లో సేవ్ అవుతోంది…',
-    connectedToDb: 'Cloud Firestore కు కనెక్ట్ అయింది',
+    saltedHashedNote: 'గూగుల్ ఫైర్‌బేస్ ఆథెంటికేషన్‌తో పాస్‌వర్డ్ సురక్షితం',
+    sqliteDbNote: 'మీ భోజన ప్రణాళిక, కిరాణా & ఆర్డర్ల కోసం గూగుల్ క్లౌడ్ ఫైర్‌స్టోర్',
+    savingToDb: 'క్లౌడ్ ఫైర్‌స్టోర్‌లో సేవ్ అవుతోంది…',
+    connectedToDb: 'క్లౌడ్ ఫైర్‌స్టోర్‌కు కనెక్ట్ అయింది',
     signOutBtn: 'లాగ్ అవుట్',
     savedWeeklyMealPlan: 'సేవ్ చేసిన వారపు భోజనాలు',
     openMealPlannerArrow: 'భోజన ప్రణాళిక తెరవండి →',
@@ -778,12 +784,12 @@ export const UI_TEXT = {
     viewOrdersMarketArrow: 'ఆర్డర్లు & మార్కెట్ చూడండి →',
     profileFormTitle: 'వంటశాల ప్రాధాన్యతలు & డెలివరీ చిరునామా',
     profileFormSub:
-      'మీ ఖాతా కింద Google Cloud Firestore లో భద్రంగా సేవ్ అవుతుంది మరియు ఆర్డర్ చేసినప్పుడు ఆటోమేటిక్‌గా నిండిపోతుంది.',
+      'మీ ఖాతా కింద గూగుల్ క్లౌడ్ ఫైర్‌స్టోర్‌లో భద్రంగా సేవ్ అవుతుంది మరియు ఆర్డర్ చేసినప్పుడు ఆటోమేటిక్‌గా నిండిపోతుంది.',
     displayNameLabel: 'మీ పేరు',
     defaultServingsLabel: 'సాధారణంగా వండే వ్యక్తుల సంఖ్య (1–24)',
     cityLabel: 'నగరం',
     doorstepAddressLabel: 'డోర్‌స్టెప్ డెలివరీ చిరునామా',
-    savedToDbMsg: 'Cloud Firestore లో సేవ్ అయింది',
+    savedToDbMsg: 'క్లౌడ్ ఫైర్‌స్టోర్‌లో సేవ్ అయింది',
     savingWord: 'సేవ్ అవుతోంది…',
     saveProfileBtn: 'ప్రొఫైల్ సేవ్ చేయి',
   },

@@ -16,7 +16,7 @@ import {
   setDoc,
   updateDoc,
   where,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import {
   auth,
   db,
@@ -461,7 +461,7 @@ export async function loadOrdersFromFirestore(uid: string): Promise<OrderRecord[
         deliverySlot:
           typeof data.deliverySlot === 'string'
             ? (data.deliverySlot as OrderRecord['deliverySlot'])
-            : 'Express (60–90 mins)',
+            : 'Express (Under 20 mins)',
         customer: {
           name: String(data.customer?.name ?? ''),
           phone: String(data.customer?.phone ?? ''),
@@ -505,7 +505,7 @@ export async function saveOrderToFirestore(uid: string, order: OrderRecord): Pro
     total: Math.max(0, Math.min(600000, Number(order.total) || 0)),
     paymentMethod,
     paymentSummary: clampString(order.paymentSummary, 120, 'Paid online'),
-    deliverySlot: clampString(order.deliverySlot, 80, 'Express (60–90 mins)'),
+    deliverySlot: clampString(order.deliverySlot, 80, 'Express (Under 20 mins)'),
     customer: {
       name: clampString(order.customer.name, 100, 'Customer'),
       phone: clampString(order.customer.phone, 24, '9999999999').padEnd(7, '0'),

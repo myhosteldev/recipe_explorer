@@ -23,6 +23,7 @@ import {
   UI_TEXT,
   localizeAisle,
   localizeCategory,
+  localizeDeliverySlot,
   localizePersons,
   localizeRegion,
 } from '../i18n/translations';
@@ -100,23 +101,23 @@ export function GroceryMarketView({
   return (
     <div className="space-y-8">
       {/* Market Header & Segmented View Switcher */}
-      <div className="bg-white border border-[#E5E2DC] rounded-2xl p-6 space-y-5">
+      <div className="bg-white border border-[#E4E5EA] rounded-2xl p-6 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold text-[#1C1510]">
+            <h1 className="font-display text-3xl font-semibold text-[#18191D]">
               {t.marketTitle}
             </h1>
-            <p className="text-sm text-[#63584F] mt-1">{t.marketSub}</p>
+            <p className="text-sm text-[#5B5E68] mt-1">{t.marketSub}</p>
           </div>
 
-          <div className="inline-flex items-center p-1 bg-[#F3F2EE] rounded-lg shrink-0 self-start">
+          <div className="inline-flex items-center p-1 bg-[#F1F2F6] rounded-lg shrink-0 self-start">
             <button
               type="button"
               onClick={() => setTab('items')}
               className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 tab === 'items'
-                  ? 'bg-white text-[#1C1510] shadow-xs'
-                  : 'text-[#63584F] hover:text-[#1C1510]'
+                  ? 'bg-white text-[#18191D] shadow-xs'
+                  : 'text-[#5B5E68] hover:text-[#18191D]'
               }`}
             >
               {t.tabIndividualItems} ({PANTRY_ITEMS.length})
@@ -126,8 +127,8 @@ export function GroceryMarketView({
               onClick={() => setTab('kits')}
               className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 tab === 'kits'
-                  ? 'bg-white text-[#1C1510] shadow-xs'
-                  : 'text-[#63584F] hover:text-[#1C1510]'
+                  ? 'bg-white text-[#18191D] shadow-xs'
+                  : 'text-[#5B5E68] hover:text-[#18191D]'
               }`}
             >
               {t.tabFullMealKits}
@@ -137,8 +138,8 @@ export function GroceryMarketView({
               onClick={() => setTab('orders')}
               className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 tab === 'orders'
-                  ? 'bg-white text-[#1C1510] shadow-xs'
-                  : 'text-[#63584F] hover:text-[#1C1510]'
+                  ? 'bg-white text-[#18191D] shadow-xs'
+                  : 'text-[#5B5E68] hover:text-[#18191D]'
               }`}
             >
               {t.tabOrders} ({orders.length})
@@ -147,15 +148,15 @@ export function GroceryMarketView({
         </div>
 
         {tab !== 'orders' && (
-          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between pt-3 border-t border-[#E5E2DC]">
+          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between pt-3 border-t border-[#E4E5EA]">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#63584F] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#5B5E68] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={tab === 'items' ? t.searchItemsPlaceholder : t.searchKitsPlaceholder}
-                className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-lg focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14] focus:bg-white"
               />
             </div>
 
@@ -168,8 +169,8 @@ export function GroceryMarketView({
                     onClick={() => setAisle(a)}
                     className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       aisle === a
-                        ? 'bg-[#C84B14] text-white font-semibold'
-                        : 'bg-[#F3F2EE] text-[#63584F] hover:text-[#1C1510]'
+                        ? 'bg-[#A92F14] text-white font-semibold'
+                        : 'bg-[#F1F2F6] text-[#5B5E68] hover:text-[#18191D]'
                     }`}
                   >
                     {a === 'All' ? t.allWord : localizeAisle(a, lang)}
@@ -178,7 +179,7 @@ export function GroceryMarketView({
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center p-1 bg-[#F3F2EE] rounded-lg">
+                <div className="inline-flex items-center p-1 bg-[#F1F2F6] rounded-lg">
                   {(['All', 'Veg', 'Non-Veg'] as const).map((d) => (
                     <button
                       key={d}
@@ -187,11 +188,11 @@ export function GroceryMarketView({
                       className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                         kitDietary === d
                           ? d === 'Veg'
-                            ? 'bg-white text-[#236B36] font-semibold shadow-xs'
+                            ? 'bg-white text-[#1E6B43] font-semibold shadow-xs'
                             : d === 'Non-Veg'
                             ? 'bg-white text-[#B83227] font-semibold shadow-xs'
-                            : 'bg-white text-[#1C1510] font-semibold shadow-xs'
-                          : 'text-[#63584F]'
+                            : 'bg-white text-[#18191D] font-semibold shadow-xs'
+                          : 'text-[#5B5E68]'
                       }`}
                     >
                       {d === 'All'
@@ -203,7 +204,7 @@ export function GroceryMarketView({
                   ))}
                 </div>
 
-                <div className="inline-flex items-center p-1 bg-[#F3F2EE] rounded-lg">
+                <div className="inline-flex items-center p-1 bg-[#F1F2F6] rounded-lg">
                   {(['All', 'Andhra', 'Telangana'] as const).map((r) => (
                     <button
                       key={r}
@@ -211,8 +212,8 @@ export function GroceryMarketView({
                       onClick={() => setKitRegion(r)}
                       className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                         kitRegion === r
-                          ? 'bg-white text-[#1C1510] font-semibold shadow-xs'
-                          : 'text-[#63584F]'
+                          ? 'bg-white text-[#18191D] font-semibold shadow-xs'
+                          : 'text-[#5B5E68]'
                       }`}
                     >
                       {r === 'All' ? t.allWord : localizeRegion(r, lang)}
@@ -221,7 +222,7 @@ export function GroceryMarketView({
                 </div>
 
                 <div className="inline-flex items-center gap-1.5 text-xs">
-                  <span className="text-[#63584F] font-medium">{t.packForLabel}</span>
+                  <span className="text-[#5B5E68] font-medium">{t.packForLabel}</span>
                   {[2, 4, 6, 8].map((n) => (
                     <button
                       key={n}
@@ -229,11 +230,11 @@ export function GroceryMarketView({
                       onClick={() => setKitServings(n)}
                       className={`px-2.5 py-1.5 font-mono tabular-nums font-semibold rounded-md transition-colors cursor-pointer ${
                         kitServings === n
-                          ? 'bg-[#1C1510] text-white'
-                          : 'bg-[#F3F2EE] text-[#1C1510] hover:bg-[#E5E2DC]'
+                          ? 'bg-[#18191D] text-white'
+                          : 'bg-[#F1F2F6] text-[#18191D] hover:bg-[#E4E5EA]'
                       }`}
                     >
-                      {n}p
+                      {isTelugu ? `${n} మంది` : `${n}p`}
                     </button>
                   ))}
                 </div>
@@ -263,16 +264,16 @@ export function GroceryMarketView({
             return (
               <article
                 key={item.id}
-                className="bg-white border border-[#E5E2DC] rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-[#CFCAC2] transition-colors"
+                className="bg-white border border-[#E4E5EA] rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-[#D1D3DC] transition-colors"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-[#63584F]">
+                  <div className="flex items-center justify-between text-xs text-[#5B5E68]">
                     <span>{localizedAisle}</span>
                     <button
                       type="button"
                       onClick={() => onToggleOwned(item.id)}
                       className={`inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer ${
-                        owned ? 'text-[#2E5E36]' : 'text-[#8A7E74] hover:text-[#1C1510]'
+                        owned ? 'text-[#1E6B43]' : 'text-[#6E727E] hover:text-[#18191D]'
                       }`}
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -280,16 +281,16 @@ export function GroceryMarketView({
                     </button>
                   </div>
 
-                  <h3 className="font-display text-lg font-semibold text-[#1C1510] leading-snug">
+                  <h3 className="font-display text-lg font-semibold text-[#18191D] leading-snug">
                     {item.name}
                   </h3>
-                  <p className="text-xs text-[#63584F]">
+                  <p className="text-xs text-[#5B5E68]">
                     {item.originNote} · <span className="font-mono">{item.packSize}</span>
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#F3F2EE] flex items-center justify-between gap-2">
-                  <span className="font-mono tabular-nums text-lg font-semibold text-[#1C1510]">
+                <div className="pt-3 border-t border-[#F1F2F6] flex items-center justify-between gap-2">
+                  <span className="font-mono tabular-nums text-lg font-semibold text-[#18191D]">
                     {formatINR(item.price)}
                   </span>
 
@@ -304,7 +305,7 @@ export function GroceryMarketView({
                             : `Added ${item.name} to cart`
                         )
                       }
-                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-[#1C1510] bg-[#F3F2EE] hover:bg-[#E5E2DC] rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-lg transition-colors cursor-pointer"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>{t.addCartShort}</span>
@@ -312,7 +313,7 @@ export function GroceryMarketView({
                     <button
                       type="button"
                       onClick={() => onDirectBuyItems([cartEntry], item.name)}
-                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-lg transition-colors cursor-pointer"
                     >
                       <Zap className="w-3.5 h-3.5" />
                       <span>{t.buyNow}</span>
@@ -349,9 +350,9 @@ export function GroceryMarketView({
             return (
               <article
                 key={recipe.id}
-                className="bg-white border border-[#E5E2DC] rounded-xl overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
+                className="bg-white border border-[#E4E5EA] rounded-xl overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
               >
-                <div className="aspect-[4/3] w-full bg-[#F3F2EE]">
+                <div className="aspect-[4/3] w-full bg-[#F1F2F6]">
                   <img
                     src={getRecipeImage(recipe)}
                     alt={`${meta.name} ${t.mealKitSuffix}`}
@@ -362,7 +363,7 @@ export function GroceryMarketView({
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div className="space-y-1.5">
-                    <p className="text-xs text-[#63584F]">
+                    <p className="text-xs text-[#5B5E68]">
                       {localizeRegion(recipe.region, lang)} ·{' '}
                       {localizeCategory(recipe.category, lang)} ·{' '}
                       <span className="font-mono tabular-nums">
@@ -372,25 +373,25 @@ export function GroceryMarketView({
                     <button
                       type="button"
                       onClick={() => onOpenRecipe(recipe, kitServings)}
-                      className="block text-left font-display text-lg font-semibold text-[#1C1510] hover:text-[#C84B14] transition-colors cursor-pointer"
+                      className="block text-left font-display text-lg font-semibold text-[#18191D] hover:text-[#A92F14] transition-colors cursor-pointer"
                     >
                       {meta.name} {t.mealKitSuffix}
                     </button>
-                    <p className="text-xs text-[#63584F]">
+                    <p className="text-xs text-[#5B5E68]">
                       {t.portionedFor}{' '}
-                      <strong className="text-[#1C1510]">
+                      <strong className="text-[#18191D]">
                         {localizePersons(kitServings, lang)}
                       </strong>{' '}
                       · {t.includesFreshNote}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-[#F3F2EE] flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-[#F1F2F6] flex items-center justify-between gap-2">
                     <div>
-                      <p className="font-mono tabular-nums text-lg font-semibold text-[#1C1510]">
+                      <p className="font-mono tabular-nums text-lg font-semibold text-[#18191D]">
                         {formatINR(kitPrice)}
                       </p>
-                      <p className="font-mono tabular-nums text-[11px] text-[#2E5E36]">
+                      <p className="font-mono tabular-nums text-[11px] text-[#1E6B43]">
                         {formatINR(Math.round(kitPrice / kitServings))}
                         {t.perPersonSuffix}
                       </p>
@@ -406,7 +407,7 @@ export function GroceryMarketView({
                               : `Added ${recipe.name} Kit (${kitServings}p) to cart`
                           )
                         }
-                        className="px-3 py-2 text-xs font-semibold text-[#1C1510] bg-[#F3F2EE] hover:bg-[#E5E2DC] rounded-lg transition-colors cursor-pointer"
+                        className="px-3 py-2 text-xs font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-lg transition-colors cursor-pointer"
                       >
                         {t.addCartShort}
                       </button>
@@ -415,10 +416,10 @@ export function GroceryMarketView({
                         onClick={() =>
                           onDirectBuyItems(
                             [kitEntry],
-                            `${meta.name} ${t.mealKitSuffix} (${kitServings}p)`
+                            `${meta.name} ${t.mealKitSuffix} (${localizePersons(kitServings, lang)})`
                           )
                         }
-                        className="px-3 py-2 text-xs font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-lg transition-colors cursor-pointer"
+                        className="px-3 py-2 text-xs font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-lg transition-colors cursor-pointer"
                       >
                         {t.buyNow}
                       </button>
@@ -435,36 +436,45 @@ export function GroceryMarketView({
       {tab === 'orders' && (
         <div className="space-y-4">
           {orders.length === 0 ? (
-            <div className="bg-white border border-[#E5E2DC] rounded-2xl p-12 text-center space-y-3">
-              <Package className="w-8 h-8 text-[#63584F] mx-auto" />
-              <h2 className="font-display text-xl font-semibold text-[#1C1510]">
+            <div className="bg-white border border-[#E4E5EA] rounded-2xl p-12 text-center space-y-3">
+              <Package className="w-8 h-8 text-[#5B5E68] mx-auto" />
+              <h2 className="font-display text-xl font-semibold text-[#18191D]">
                 {t.noOrdersTitle}
               </h2>
-              <p className="text-sm text-[#63584F] max-w-md mx-auto">{t.noOrdersSub}</p>
+              <p className="text-sm text-[#5B5E68] max-w-md mx-auto">{t.noOrdersSub}</p>
             </div>
           ) : (
             orders.map((order) => (
               <article
                 key={order.orderId}
-                className="bg-white border border-[#E5E2DC] rounded-2xl p-6 space-y-4"
+                className="bg-white border border-[#E4E5EA] rounded-2xl p-6 space-y-4"
               >
-                <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#E5E2DC]">
+                <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#E4E5EA]">
                   <div>
                     <div className="flex items-center gap-2">
-                      <Receipt className="w-4 h-4 text-[#2E5E36]" />
-                      <h3 className="font-mono tabular-nums text-base font-semibold text-[#1C1510]">
+                      <Receipt className="w-4 h-4 text-[#1E6B43]" />
+                      <h3 className="font-mono tabular-nums text-base font-semibold text-[#18191D]">
                         {t.orderWord} {order.orderId}
                       </h3>
                     </div>
-                    <p className="text-xs text-[#63584F] mt-1">
-                      {new Date(order.createdAt).toLocaleString('en-IN')} · Ref:{' '}
+                    <p className="text-xs text-[#5B5E68] mt-1">
+                      {new Date(order.createdAt).toLocaleString(isTelugu ? 'te-IN' : 'en-IN')} ·{' '}
+                      {isTelugu ? 'రెఫ్:' : 'Ref:'}{' '}
                       <span className="font-mono">{order.transactionRef}</span>
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <p className="text-xs font-semibold text-[#2E5E36]">{order.status}</p>
-                    <p className="text-xs text-[#63584F] mt-0.5">{order.deliverySlot}</p>
+                    <p className="text-xs font-semibold text-[#1E6B43]">
+                      {isTelugu && order.status === 'Confirmed'
+                        ? 'నిర్ధారించబడింది'
+                        : isTelugu && order.status.startsWith('Order Placed')
+                        ? 'ఆర్డర్ ప్లేస్ అయింది'
+                        : order.status}
+                    </p>
+                    <p className="text-xs text-[#5B5E68] mt-0.5">
+                      {localizeDeliverySlot(order.deliverySlot, lang)}
+                    </p>
                   </div>
                 </div>
 
@@ -475,30 +485,30 @@ export function GroceryMarketView({
                         key={item.key}
                         className="flex items-baseline justify-between gap-2 text-xs"
                       >
-                        <span className="text-[#1C1510] font-medium">
+                        <span className="text-[#18191D] font-medium">
                           {item.quantity} × {item.name}
-                          <span className="text-[#63584F] font-normal ml-1.5">
+                          <span className="text-[#5B5E68] font-normal ml-1.5">
                             ({item.subtitle})
                           </span>
                         </span>
-                        <span className="font-mono tabular-nums text-[#1C1510]">
+                        <span className="font-mono tabular-nums text-[#18191D]">
                           {formatINR(item.unitPrice * item.quantity)}
                         </span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="md:col-span-5 bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl p-4 space-y-1.5 text-xs">
-                    <p className="font-semibold text-[#1C1510]">{order.customer.name}</p>
-                    <p className="text-[#63584F]">
+                  <div className="md:col-span-5 bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-4 space-y-1.5 text-xs">
+                    <p className="font-semibold text-[#18191D]">{order.customer.name}</p>
+                    <p className="text-[#5B5E68]">
                       {order.customer.address}, {order.customer.city} – {order.customer.pincode}
                     </p>
-                    <p className="text-[#63584F] font-mono">
+                    <p className="text-[#5B5E68] font-mono">
                       {t.phoneWord}: {order.customer.phone}
                     </p>
-                    <div className="pt-2 mt-2 border-t border-[#E5E2DC] flex items-center justify-between">
-                      <span className="text-[#63584F]">{order.paymentSummary}</span>
-                      <span className="font-mono tabular-nums text-sm font-semibold text-[#1C1510]">
+                    <div className="pt-2 mt-2 border-t border-[#E4E5EA] flex items-center justify-between">
+                      <span className="text-[#5B5E68]">{order.paymentSummary}</span>
+                      <span className="font-mono tabular-nums text-sm font-semibold text-[#18191D]">
                         {formatINR(order.total)}
                       </span>
                     </div>

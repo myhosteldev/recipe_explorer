@@ -20,10 +20,16 @@ import {
   Users,
 } from 'lucide-react';
 import type { ActiveView, UserProfileData } from '../types';
-import { HERO_IMAGE, LOGO_IMAGE } from '../data/recipes';
+import {
+  BRASS_VESSEL_STILL_LIFE,
+  HERO_IMAGE,
+  LOGIN_BACKDROP_IMAGE,
+  LOGO_IMAGE,
+} from '../data/recipes';
 import { useLanguage } from '../context/LanguageContext';
 import { UI_TEXT } from '../i18n/translations';
 import { LanguageToggle } from './LanguageToggle';
+import { BrandEmblem } from './BrandEmblem';
 import { isValidUserIdFormat } from '../services/firebaseStorage';
 
 interface LoginPageProps {
@@ -66,6 +72,7 @@ export function LoginPage({
   const [showPassword, setShowPassword] = useState(false);
   const [submittingAuth, setSubmittingAuth] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [backdropFailed, setBackdropFailed] = useState(false);
 
   // Account profile form fields
   const [displayName, setDisplayName] = useState('');
@@ -223,36 +230,128 @@ export function LoginPage({
       <div
         className={
           isLandingGate
-            ? 'min-h-screen bg-[#FAFAF9] flex items-center justify-center p-4 sm:p-6'
-            : 'py-2'
+            ? 'relative min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6 overflow-hidden'
+            : 'relative py-2'
         }
       >
-        <div className="w-full max-w-[1040px] mx-auto bg-white border border-[#E5E2DC] rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {isLandingGate && (
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+            {/* Base Sunlit Culinary Feast Photography */}
+            {!backdropFailed ? (
+              <img
+                src={LOGIN_BACKDROP_IMAGE}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={() => setBackdropFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover scale-105 blur-[3px] opacity-85"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-br from-[#FFF6E8] via-[#FFFBF4] to-[#FCEFD9]" />
+            )}
+
+            {/* Warm Sunlit Frosted Porcelain Veil */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#FFF9F0]/68 via-[#FFFBF4]/54 to-[#FDEBD3]/68 backdrop-blur-sm" />
+
+            {/* Clearly Visible Repeating Brass Vessel, Curry Leaf & Chili Emblem Texture */}
+            <div className="absolute inset-0 bg-emblem-tile" />
+
+            {/* Framed Culinary Dish Cards & Brand Logo Emblems clearly visible in margins */}
+            <div className="hidden md:flex absolute top-4 left-4 items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white/90 backdrop-blur-md border border-[#E8E0D2] shadow-md">
+              <img
+                src={LOGO_IMAGE}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+                className="w-10 h-10 rounded-full object-cover border border-[#D4A44A]/50"
+              />
+              <BrandEmblem className="w-10 h-10" title="" />
+            </div>
+
+            <div className="hidden md:block absolute bottom-5 left-5 w-44 h-36 rounded-2xl overflow-hidden border-2 border-white/95 shadow-lg rotate-[-4deg] bg-white p-1.5">
+              <img
+                src={BRASS_VESSEL_STILL_LIFE}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+                className="w-full h-full object-cover rounded-xl"
+              />
+            </div>
+
+            <div className="hidden md:block absolute top-5 right-5 w-44 h-32 rounded-2xl overflow-hidden border-2 border-white/95 shadow-lg rotate-[4deg] bg-white p-1.5">
+              <img
+                src="/src/assets/images/dish_pulihora.jpg"
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+                className="w-full h-full object-cover rounded-xl"
+              />
+            </div>
+
+            <div className="hidden md:flex absolute bottom-5 right-5 items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/90 backdrop-blur-md border border-[#E8E0D2] shadow-lg">
+              <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#E8E0D2]">
+                <img
+                  src="/src/assets/images/dish_gutti_vankaya.jpg"
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#E8E0D2]">
+                <img
+                  src="/src/assets/images/dish_bobbatlu.jpg"
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <BrandEmblem className="w-10 h-10 shrink-0" title="" />
+            </div>
+          </div>
+        )}
+
+        <div className="relative z-10 w-full max-w-[1000px] mx-auto bg-white/96 backdrop-blur-md border border-[#E8E0D2] rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-xl shadow-[#8A5A12]/10">
           {/* Left Editorial Visual Column */}
-          <div className="lg:col-span-6 relative min-h-[280px] lg:min-h-[600px] bg-[#1C1510] text-white flex flex-col justify-between p-7 sm:p-9">
+          <div className="lg:col-span-6 relative min-h-[280px] lg:min-h-[600px] bg-[#141519] text-white flex flex-col justify-between p-7 sm:p-9">
             <img
               src={HERO_IMAGE}
               alt="Authentic Andhra and Telangana feast"
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover opacity-50"
+              className="absolute inset-0 w-full h-full object-cover opacity-55"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#1C1510] via-[#1C1510]/65 to-[#1C1510]/35"
+              className="absolute inset-0 bg-gradient-to-t from-[#141519] via-[#141519]/65 to-[#141519]/35"
             />
 
-            <div className="relative z-10 flex items-center gap-3">
-              <img
-                src={LOGO_IMAGE}
-                alt="Recipe Explorer"
-                referrerPolicy="no-referrer"
-                className="w-12 h-12 rounded-full object-cover border-2 border-white/80"
-              />
-              <div>
-                <p className="font-display text-lg font-semibold leading-tight text-white">
-                  {t.brandName}
-                </p>
-                <p className="text-xs text-[#E5DDD5]">{t.loginKitchenSub}</p>
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <img
+                  src={LOGO_IMAGE}
+                  alt="Recipe Explorer"
+                  referrerPolicy="no-referrer"
+                  className="w-12 h-12 rounded-full object-cover border-2 border-white/80 shrink-0"
+                />
+                <div>
+                  <p className="font-display text-lg font-semibold leading-tight text-white">
+                    {t.brandName}
+                  </p>
+                  <p className="text-xs text-[#E6E8EE]">{t.loginKitchenSub}</p>
+                </div>
+              </div>
+              <div className="p-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm shrink-0">
+                <BrandEmblem className="w-9 h-9" variant="brass" />
               </div>
             </div>
 
@@ -268,28 +367,28 @@ export function LoginPage({
                   <CalendarDays className="w-4 h-4 text-[#FBD38D] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-white">{t.loginFeature1Title}</p>
-                    <p className="text-[#D5C9BE]">{t.loginFeature1Sub}</p>
+                    <p className="text-[#D4D6DE]">{t.loginFeature1Sub}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2">
                   <Package className="w-4 h-4 text-[#FBD38D] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-white">{t.loginFeature2Title}</p>
-                    <p className="text-[#D5C9BE]">{t.loginFeature2Sub}</p>
+                    <p className="text-[#D4D6DE]">{t.loginFeature2Sub}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2">
                   <ShoppingBag className="w-4 h-4 text-[#FBD38D] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-white">{t.loginFeature3Title}</p>
-                    <p className="text-[#D5C9BE]">{t.loginFeature3Sub}</p>
+                    <p className="text-[#D4D6DE]">{t.loginFeature3Sub}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2">
                   <ChefHat className="w-4 h-4 text-[#FBD38D] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-white">{t.loginFeature4Title}</p>
-                    <p className="text-[#D5C9BE]">{t.loginFeature4Sub}</p>
+                    <p className="text-[#D4D6DE]">{t.loginFeature4Sub}</p>
                   </div>
                 </div>
               </div>
@@ -300,21 +399,21 @@ export function LoginPage({
           <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center space-y-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C84B14]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A92F14]">
                   {t.kitchenAccountLabel}
                 </p>
                 <LanguageToggle compact />
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1C1510]">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#18191D]">
                 {authMode === 'login' ? t.signInWithIdTitle : t.createAccountTitle}
               </h2>
-              <p className="text-sm text-[#63584F] leading-relaxed">
+              <p className="text-sm text-[#5B5E68] leading-relaxed">
                 {authMode === 'login' ? t.signInSub : t.registerSub}
               </p>
             </div>
 
             {/* Mode Switcher */}
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#F3F2EE] border border-[#E5E2DC]">
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#F1F2F6] border border-[#E4E5EA]">
               <button
                 type="button"
                 onClick={() => {
@@ -323,8 +422,8 @@ export function LoginPage({
                 }}
                 className={`py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
                   authMode === 'login'
-                    ? 'bg-white text-[#1C1510] shadow-xs'
-                    : 'text-[#63584F] hover:text-[#1C1510]'
+                    ? 'bg-white text-[#18191D] shadow-xs'
+                    : 'text-[#5B5E68] hover:text-[#18191D]'
                 }`}
               >
                 {t.tabSignIn}
@@ -337,8 +436,8 @@ export function LoginPage({
                 }}
                 className={`py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
                   authMode === 'register'
-                    ? 'bg-white text-[#1C1510] shadow-xs'
-                    : 'text-[#63584F] hover:text-[#1C1510]'
+                    ? 'bg-white text-[#18191D] shadow-xs'
+                    : 'text-[#5B5E68] hover:text-[#18191D]'
                 }`}
               >
                 {t.tabCreateAccount}
@@ -348,7 +447,7 @@ export function LoginPage({
             {authError && (
               <div
                 role="alert"
-                className="rounded-xl bg-[#FDF1EC] border border-[#C84B14]/25 px-4 py-3 text-xs text-[#9C350B] font-medium leading-relaxed"
+                className="rounded-xl bg-[#FFF4F0] border border-[#A92F14]/25 px-4 py-3 text-xs text-[#8D2610] font-medium leading-relaxed"
               >
                 {authError}
               </div>
@@ -358,12 +457,12 @@ export function LoginPage({
               <div>
                 <label
                   htmlFor="login-user-id"
-                  className="block text-xs font-medium text-[#63584F] mb-1"
+                  className="block text-xs font-medium text-[#5B5E68] mb-1"
                 >
                   {t.userIdLabel}
                 </label>
                 <div className="relative">
-                  <UserIcon className="w-4 h-4 text-[#8A7E74] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <UserIcon className="w-4 h-4 text-[#6E727E] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="login-user-id"
                     type="text"
@@ -372,7 +471,7 @@ export function LoginPage({
                     placeholder={isTelugu ? 'ఉదా: chandra_kitchen' : 'e.g. chandra_kitchen'}
                     value={userIdInput}
                     onChange={(e) => setUserIdInput(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
                   />
                 </div>
               </div>
@@ -381,7 +480,7 @@ export function LoginPage({
                 <div>
                   <label
                     htmlFor="register-display-name"
-                    className="block text-xs font-medium text-[#63584F] mb-1"
+                    className="block text-xs font-medium text-[#5B5E68] mb-1"
                   >
                     {t.displayNameOptLabel}
                   </label>
@@ -393,7 +492,7 @@ export function LoginPage({
                     placeholder={isTelugu ? 'ఉదా: చంద్రశేఖర్' : 'e.g. Chandrasekhar'}
                     value={displayNameInput}
                     onChange={(e) => setDisplayNameInput(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
                   />
                 </div>
               )}
@@ -401,12 +500,12 @@ export function LoginPage({
               <div>
                 <label
                   htmlFor="login-password"
-                  className="block text-xs font-medium text-[#63584F] mb-1"
+                  className="block text-xs font-medium text-[#5B5E68] mb-1"
                 >
                   {t.passwordLabel}
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#8A7E74] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#6E727E] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
@@ -414,13 +513,13 @@ export function LoginPage({
                     placeholder={t.passwordPlaceholder}
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
-                    className="w-full pl-10 pr-10 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                    className="w-full pl-10 pr-10 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A7E74] hover:text-[#1C1510] cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E727E] hover:text-[#18191D] cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -431,12 +530,12 @@ export function LoginPage({
                 <div>
                   <label
                     htmlFor="register-confirm-password"
-                    className="block text-xs font-medium text-[#63584F] mb-1"
+                    className="block text-xs font-medium text-[#5B5E68] mb-1"
                   >
                     {t.confirmPasswordLabel}
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[#8A7E74] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-4 h-4 text-[#6E727E] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       id="register-confirm-password"
                       type={showPassword ? 'text' : 'password'}
@@ -444,7 +543,7 @@ export function LoginPage({
                       placeholder={t.reenterPasswordPlaceholder}
                       value={confirmPasswordInput}
                       onChange={(e) => setConfirmPasswordInput(e.target.value)}
-                      className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                      className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
                     />
                   </div>
                 </div>
@@ -454,7 +553,7 @@ export function LoginPage({
                 <button
                   type="submit"
                   disabled={submittingAuth}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1C1510] hover:bg-[#32271F] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
                 >
                   {submittingAuth ? (
                     <>
@@ -475,7 +574,7 @@ export function LoginPage({
                   <button
                     type="button"
                     onClick={onContinueAsGuest}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#1C1510] bg-[#F3F2EE] hover:bg-[#E5E2DC] rounded-xl transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-xl transition-colors cursor-pointer"
                   >
                     <span>{t.exploreGuestBtn}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -484,13 +583,13 @@ export function LoginPage({
               </div>
             </form>
 
-            <div className="pt-4 border-t border-[#E5E2DC] space-y-2 text-xs text-[#63584F]">
+            <div className="pt-4 border-t border-[#E4E5EA] space-y-2 text-xs text-[#5B5E68]">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#2E5E36] shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#1E6B43] shrink-0" />
                 <span>{t.saltedHashedNote}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Database className="w-4 h-4 text-[#2E5E36] shrink-0" />
+                <Database className="w-4 h-4 text-[#1E6B43] shrink-0" />
                 <span>{t.sqliteDbNote}</span>
               </div>
             </div>
@@ -504,28 +603,28 @@ export function LoginPage({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-white border border-[#E5E2DC] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E4E5EA] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           {profile.photoURL ? (
             <img
               src={profile.photoURL}
               alt={profile.displayName}
               referrerPolicy="no-referrer"
-              className="w-14 h-14 rounded-full object-cover border border-[#E5E2DC]"
+              className="w-14 h-14 rounded-full object-cover border border-[#E4E5EA]"
             />
           ) : (
-            <div className="w-14 h-14 rounded-full bg-[#1C1510] text-white font-display text-xl font-semibold flex items-center justify-center">
+            <div className="w-14 h-14 rounded-full bg-[#18191D] text-white font-display text-xl font-semibold flex items-center justify-center">
               {(profile.displayName || profile.username || 'C').charAt(0).toUpperCase()}
             </div>
           )}
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#1C1510]">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#18191D]">
               {profile.displayName}
             </h1>
             {profile.username && (
-              <p className="text-sm font-mono text-[#63584F]">@{profile.username}</p>
+              <p className="text-sm font-mono text-[#5B5E68]">@{profile.username}</p>
             )}
-            <div className="flex items-center gap-2 mt-1 text-xs text-[#2E5E36] font-medium">
+            <div className="flex items-center gap-2 mt-1 text-xs text-[#1E6B43] font-medium">
               {isSyncing ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -544,7 +643,7 @@ export function LoginPage({
         <button
           type="button"
           onClick={() => void onSignOut()}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#1C1510] bg-[#F3F2EE] hover:bg-[#E5E2DC] rounded-xl transition-colors cursor-pointer self-start sm:self-center"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-xl transition-colors cursor-pointer self-start sm:self-center"
         >
           <LogOut className="w-4 h-4" />
           <span>{t.signOutBtn}</span>
@@ -556,55 +655,55 @@ export function LoginPage({
         <button
           type="button"
           onClick={() => onNavigate?.('planner')}
-          className="bg-white border border-[#E5E2DC] hover:border-[#C84B14] rounded-2xl p-5 text-left transition-colors cursor-pointer"
+          className="bg-white border border-[#E4E5EA] hover:border-[#A92F14] rounded-2xl p-5 text-left transition-colors cursor-pointer"
         >
-          <p className="text-xs font-medium text-[#63584F]">{t.savedWeeklyMealPlan}</p>
-          <p className="font-mono tabular-nums text-3xl font-semibold text-[#1C1510] mt-1">
+          <p className="text-xs font-medium text-[#5B5E68]">{t.savedWeeklyMealPlan}</p>
+          <p className="font-mono tabular-nums text-3xl font-semibold text-[#18191D] mt-1">
             {plannedMealsCount}
           </p>
-          <p className="text-xs text-[#C84B14] font-semibold mt-2">{t.openMealPlannerArrow}</p>
+          <p className="text-xs text-[#A92F14] font-semibold mt-2">{t.openMealPlannerArrow}</p>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate?.('recipes')}
-          className="bg-white border border-[#E5E2DC] hover:border-[#C84B14] rounded-2xl p-5 text-left transition-colors cursor-pointer"
+          className="bg-white border border-[#E4E5EA] hover:border-[#A92F14] rounded-2xl p-5 text-left transition-colors cursor-pointer"
         >
-          <p className="text-xs font-medium text-[#63584F]">{t.pantryItemsChecked}</p>
-          <p className="font-mono tabular-nums text-3xl font-semibold text-[#1C1510] mt-1">
+          <p className="text-xs font-medium text-[#5B5E68]">{t.pantryItemsChecked}</p>
+          <p className="font-mono tabular-nums text-3xl font-semibold text-[#18191D] mt-1">
             {ownedPantryCount}
           </p>
-          <p className="text-xs text-[#C84B14] font-semibold mt-2">{t.browse60Arrow}</p>
+          <p className="text-xs text-[#A92F14] font-semibold mt-2">{t.browse60Arrow}</p>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate?.('market')}
-          className="bg-white border border-[#E5E2DC] hover:border-[#C84B14] rounded-2xl p-5 text-left transition-colors cursor-pointer"
+          className="bg-white border border-[#E4E5EA] hover:border-[#A92F14] rounded-2xl p-5 text-left transition-colors cursor-pointer"
         >
-          <p className="text-xs font-medium text-[#63584F]">{t.savedDoorstepOrders}</p>
-          <p className="font-mono tabular-nums text-3xl font-semibold text-[#1C1510] mt-1">
+          <p className="text-xs font-medium text-[#5B5E68]">{t.savedDoorstepOrders}</p>
+          <p className="font-mono tabular-nums text-3xl font-semibold text-[#18191D] mt-1">
             {ordersCount}
           </p>
-          <p className="text-xs text-[#C84B14] font-semibold mt-2">{t.viewOrdersMarketArrow}</p>
+          <p className="text-xs text-[#A92F14] font-semibold mt-2">{t.viewOrdersMarketArrow}</p>
         </button>
       </div>
 
       {/* Editable Kitchen & Delivery Profile Form */}
       <form
         onSubmit={handleSubmitProfile}
-        className="bg-white border border-[#E5E2DC] rounded-2xl p-6 space-y-5"
+        className="bg-white border border-[#E4E5EA] rounded-2xl p-6 space-y-5"
       >
-        <div className="border-b border-[#E5E2DC] pb-3">
-          <h2 className="font-display text-xl font-semibold text-[#1C1510]">
+        <div className="border-b border-[#E4E5EA] pb-3">
+          <h2 className="font-display text-xl font-semibold text-[#18191D]">
             {t.profileFormTitle}
           </h2>
-          <p className="text-xs text-[#63584F] mt-0.5">{t.profileFormSub}</p>
+          <p className="text-xs text-[#5B5E68] mt-0.5">{t.profileFormSub}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#63584F] mb-1">
+            <label className="block text-xs font-medium text-[#5B5E68] mb-1">
               {t.displayNameLabel}
             </label>
             <input
@@ -612,16 +711,16 @@ export function LoginPage({
               maxLength={100}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-lg text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#63584F] mb-1">
+            <label className="block text-xs font-medium text-[#5B5E68] mb-1">
               {t.defaultServingsLabel}
             </label>
             <div className="relative">
-              <Users className="w-4 h-4 text-[#8A7E74] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Users className="w-4 h-4 text-[#6E727E] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="number"
                 min={1}
@@ -630,13 +729,13 @@ export function LoginPage({
                 onChange={(e) =>
                   setDefaultServings(Math.max(1, Math.min(24, Number(e.target.value) || 1)))
                 }
-                className="w-full pl-10 pr-3.5 py-2.5 text-sm font-mono bg-[#FAFAF9] border border-[#E5E2DC] rounded-lg text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                className="w-full pl-10 pr-3.5 py-2.5 text-sm font-mono bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#63584F] mb-1">
+            <label className="block text-xs font-medium text-[#5B5E68] mb-1">
               {t.mobileNumberLabel}
             </label>
             <input
@@ -645,12 +744,12 @@ export function LoginPage({
               placeholder="+91 98480 12345"
               value={defaultPhone}
               onChange={(e) => setDefaultPhone(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-lg text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#63584F] mb-1">{t.cityLabel}</label>
+            <label className="block text-xs font-medium text-[#5B5E68] mb-1">{t.cityLabel}</label>
             <input
               type="text"
               maxLength={80}
@@ -659,17 +758,17 @@ export function LoginPage({
               }
               value={defaultCity}
               onChange={(e) => setDefaultCity(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-lg text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
             />
           </div>
 
           <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-3">
-              <label className="block text-xs font-medium text-[#63584F] mb-1">
+              <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                 {t.doorstepAddressLabel}
               </label>
               <div className="relative">
-                <MapPin className="w-4 h-4 text-[#8A7E74] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <MapPin className="w-4 h-4 text-[#6E727E] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   maxLength={240}
@@ -678,13 +777,13 @@ export function LoginPage({
                   }
                   value={defaultAddress}
                   onChange={(e) => setDefaultAddress(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-lg text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#63584F] mb-1">
+              <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                 {t.pinCodeLabel}
               </label>
               <input
@@ -693,16 +792,16 @@ export function LoginPage({
                 placeholder="500033"
                 value={defaultPincode}
                 onChange={(e) => setDefaultPincode(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm font-mono bg-[#FAFAF9] border border-[#E5E2DC] rounded-lg text-[#1C1510] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                className="w-full px-3.5 py-2.5 text-sm font-mono bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14] focus:bg-white"
               />
             </div>
           </div>
         </div>
 
-        {profileError && <p className="text-xs font-medium text-[#C84B14]">{profileError}</p>}
+        {profileError && <p className="text-xs font-medium text-[#A92F14]">{profileError}</p>}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <div className="text-xs text-[#2E5E36] font-medium flex items-center gap-1.5">
+          <div className="text-xs text-[#1E6B43] font-medium flex items-center gap-1.5">
             {profileSaved && (
               <>
                 <Check className="w-4 h-4" />
@@ -714,7 +813,7 @@ export function LoginPage({
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
           >
             {savingProfile ? (
               <>

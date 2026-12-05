@@ -51,11 +51,11 @@ function DietaryMark({ type }: { type: DietaryType }) {
     <span
       aria-hidden="true"
       className={`inline-flex items-center justify-center w-3.5 h-3.5 rounded-[3px] border shrink-0 ${
-        isVeg ? 'border-[#236B36]' : 'border-[#B83227]'
+        isVeg ? 'border-[#1E6B43]' : 'border-[#B83227]'
       }`}
     >
       {isVeg ? (
-        <span className="w-1.5 h-1.5 rounded-full bg-[#236B36]" />
+        <span className="w-1.5 h-1.5 rounded-full bg-[#1E6B43]" />
       ) : (
         <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-b-[6px] border-l-transparent border-r-transparent border-b-[#B83227]" />
       )}
@@ -149,7 +149,7 @@ export function RecipeBrowser({
   return (
     <div className="space-y-10">
       {/* Rich Editorial Storefront Hero */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch bg-[#1A1410] text-white rounded-2xl overflow-hidden shadow-lg shadow-[#1A1410]/10">
+      <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch bg-[#18191D] text-white rounded-2xl overflow-hidden shadow-lg shadow-[#18191D]/10">
         <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-7">
           <div className="space-y-5">
             <div className="flex items-center gap-3.5">
@@ -157,11 +157,11 @@ export function RecipeBrowser({
                 src={LOGO_IMAGE}
                 alt="Recipe Explorer — Andhra & Telangana Recipes"
                 referrerPolicy="no-referrer"
-                className="w-13 h-13 rounded-full object-cover border-2 border-[#E5B887]/40 shrink-0"
+                className="w-13 h-13 rounded-full object-cover border-2 border-[#F5B971]/40 shrink-0"
               />
               <div>
-                <p className="text-xs font-medium text-[#D6C8B8]">{t.heroDiscover}</p>
-                <p className="text-sm font-semibold text-[#F2A663]">{t.heroKitchen}</p>
+                <p className="text-xs font-medium text-[#D4D6DE]">{t.heroDiscover}</p>
+                <p className="text-sm font-semibold text-[#F5B971]">{t.heroKitchen}</p>
               </div>
             </div>
 
@@ -169,14 +169,14 @@ export function RecipeBrowser({
               {t.heroTitle}
             </h1>
 
-            <p className="text-[15px] text-[#D8CEC3] leading-relaxed max-w-xl">{t.heroBody}</p>
+            <p className="text-[15px] text-[#D8DCE4] leading-relaxed max-w-xl">{t.heroBody}</p>
           </div>
 
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="#catalog"
-                className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-[#C84B14] hover:bg-[#DC5A22] rounded-xl transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#BF391B] rounded-xl transition-colors whitespace-nowrap"
               >
                 {t.heroExploreBtn}
               </a>
@@ -185,7 +185,7 @@ export function RecipeBrowser({
                 onClick={() => onOpenVoiceChef(ALL_RECIPES[0])}
                 className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/18 border border-white/15 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
-                <Volume2 className="w-4 h-4 text-[#F2A663]" />
+                <Volume2 className="w-4 h-4 text-[#F5B971]" />
                 <span>{t.heroBotBtn}</span>
               </button>
             </div>
@@ -193,23 +193,23 @@ export function RecipeBrowser({
             <div className="grid grid-cols-3 gap-4 pt-5 border-t border-white/12 text-left">
               <div>
                 <p className="font-mono tabular-nums text-lg font-semibold text-white">100%</p>
-                <p className="text-xs text-[#C7BBAE]">{t.statDishes}</p>
+                <p className="text-xs text-[#D4D6DE]">{t.statDishes}</p>
               </div>
               <div>
                 <p className="font-mono tabular-nums text-lg font-semibold text-white">1–12+</p>
-                <p className="text-xs text-[#C7BBAE]">{t.statScaling}</p>
+                <p className="text-xs text-[#D4D6DE]">{t.statScaling}</p>
               </div>
               <div>
                 <p className="font-mono tabular-nums text-lg font-semibold text-white">
-                  {isTelugu ? '90 నిమి.' : '90 min'}
+                  {isTelugu ? '20 నిమి. లోపు' : '< 20 min'}
                 </p>
-                <p className="text-xs text-[#C7BBAE]">{t.statDelivery}</p>
+                <p className="text-xs text-[#D4D6DE]">{t.statDelivery}</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-6 relative min-h-[300px] lg:min-h-full bg-[#2A2018]">
+        <div className="lg:col-span-6 relative min-h-[300px] lg:min-h-full bg-[#25272E]">
           <img
             src={HERO_IMAGE}
             alt="Traditional Andhra and Telangana feast served on a banana leaf"
@@ -218,7 +218,7 @@ export function RecipeBrowser({
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#1A1410]/45 via-transparent to-transparent hidden lg:block"
+            className="absolute inset-0 bg-gradient-to-r from-[#18191D]/45 via-transparent to-transparent hidden lg:block"
           />
         </div>
       </section>
@@ -228,10 +228,10 @@ export function RecipeBrowser({
         <section className="space-y-4">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#1A1410]">
+              <h2 className="font-display text-2xl font-semibold text-[#18191D]">
                 {isTelugu ? 'వంటశాల ప్రత్యేకతలు' : 'Kitchen Spotlights'}
               </h2>
-              <p className="text-sm text-[#61564D] mt-0.5">
+              <p className="text-sm text-[#5B5E68] mt-0.5">
                 {isTelugu
                   ? 'తాజాగా చేర్చిన రాగి సంగటి, వెజ్ పులావ్ మరియు సంప్రదాయ వంటకాలు'
                   : 'Freshly added Ragi Sangati, Veg Pulav, and signature Telugu classics'}
@@ -247,7 +247,7 @@ export function RecipeBrowser({
                   key={recipe.id}
                   type="button"
                   onClick={() => onSelectRecipe(recipe)}
-                  className="group relative aspect-[16/10] rounded-2xl overflow-hidden text-left bg-[#1A1410] shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  className="group relative aspect-[16/10] rounded-2xl overflow-hidden text-left bg-[#18191D] shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                 >
                   <img
                     src={getRecipeImage(recipe)}
@@ -257,11 +257,11 @@ export function RecipeBrowser({
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#1A1410]/90 via-[#1A1410]/35 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#18191D]/90 via-[#18191D]/35 to-transparent"
                   />
                   <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs text-[#E9DDD0] flex items-center gap-1.5">
+                      <p className="text-xs text-[#E6E8EE] flex items-center gap-1.5">
                         <span>{localizeRegion(recipe.region, lang)}</span>
                         <span aria-hidden="true">·</span>
                         <span>{localizeDietary(recipe.dietary, lang)}</span>
@@ -270,7 +270,7 @@ export function RecipeBrowser({
                         {meta.name}
                       </h3>
                     </div>
-                    <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-xs text-white flex items-center justify-center shrink-0 group-hover:bg-[#C84B14] transition-colors">
+                    <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-xs text-white flex items-center justify-center shrink-0 group-hover:bg-[#A92F14] transition-colors">
                       <ArrowUpRight className="w-4 h-4" />
                     </span>
                   </div>
@@ -283,25 +283,25 @@ export function RecipeBrowser({
 
       {/* Search, Veg / Non-Veg Toggle & Multi-Facet Filter Workspace */}
       <section id="catalog" className="space-y-6 scroll-mt-20">
-        <div className="bg-white border border-[#E3DED5] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
+        <div className="bg-white border border-[#E4E5EA] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
           {/* Primary Row: Search + Prominent Veg/Non-Veg + Region + Advanced */}
           <div className="flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
             {/* Search Input */}
             <div className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-[#61564D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#5B5E68] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-full pl-10 pr-9 py-2.5 text-sm bg-[#F7F5F0] border border-[#E3DED5] rounded-xl text-[#1A1410] placeholder:text-[#8A7E74] focus:outline-none focus:border-[#C84B14] focus:bg-white transition-colors"
+                className="w-full pl-10 pr-9 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl text-[#18191D] placeholder:text-[#6E727E] focus:outline-none focus:border-[#A92F14] focus:bg-white transition-colors"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#61564D] hover:text-[#1A1410] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5B5E68] hover:text-[#18191D] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -313,15 +313,15 @@ export function RecipeBrowser({
               <div
                 role="group"
                 aria-label={t.dietaryLabel}
-                className="inline-flex items-center p-1 bg-[#F2EFE8] border border-[#E3DED5] rounded-xl shrink-0"
+                className="inline-flex items-center p-1 bg-[#F1F2F6] border border-[#E4E5EA] rounded-xl shrink-0"
               >
                 <button
                   type="button"
                   onClick={() => setDietary('All')}
                   className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                     dietary === 'All'
-                      ? 'bg-white text-[#1A1410] font-semibold shadow-xs'
-                      : 'text-[#61564D] hover:text-[#1A1410]'
+                      ? 'bg-white text-[#18191D] font-semibold shadow-xs'
+                      : 'text-[#5B5E68] hover:text-[#18191D]'
                   }`}
                 >
                   {t.allDiets}
@@ -331,8 +331,8 @@ export function RecipeBrowser({
                   onClick={() => setDietary('Veg')}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                     dietary === 'Veg'
-                      ? 'bg-white text-[#236B36] font-semibold shadow-xs'
-                      : 'text-[#61564D] hover:text-[#236B36]'
+                      ? 'bg-white text-[#1E6B43] font-semibold shadow-xs'
+                      : 'text-[#5B5E68] hover:text-[#1E6B43]'
                   }`}
                 >
                   <DietaryMark type="Veg" />
@@ -344,7 +344,7 @@ export function RecipeBrowser({
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                     dietary === 'Non-Veg'
                       ? 'bg-white text-[#B83227] font-semibold shadow-xs'
-                      : 'text-[#61564D] hover:text-[#B83227]'
+                      : 'text-[#5B5E68] hover:text-[#B83227]'
                   }`}
                 >
                   <DietaryMark type="Non-Veg" />
@@ -353,7 +353,7 @@ export function RecipeBrowser({
               </div>
 
               {/* Region Segmented Control */}
-              <div className="inline-flex items-center p-1 bg-[#F2EFE8] border border-[#E3DED5] rounded-xl shrink-0">
+              <div className="inline-flex items-center p-1 bg-[#F1F2F6] border border-[#E4E5EA] rounded-xl shrink-0">
                 {(['All', 'Andhra', 'Telangana'] as const).map((reg) => {
                   const active = region === reg;
                   return (
@@ -363,8 +363,8 @@ export function RecipeBrowser({
                       onClick={() => setRegion(reg)}
                       className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                         active
-                          ? 'bg-white text-[#1A1410] font-semibold shadow-xs'
-                          : 'text-[#61564D] hover:text-[#1A1410]'
+                          ? 'bg-white text-[#18191D] font-semibold shadow-xs'
+                          : 'text-[#5B5E68] hover:text-[#18191D]'
                       }`}
                     >
                       {reg === 'All' ? t.allRegions : localizeRegion(reg, lang)}
@@ -378,8 +378,8 @@ export function RecipeBrowser({
                 onClick={() => setShowAdvanced((v) => !v)}
                 className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   showAdvanced
-                    ? 'bg-[#1A1410] text-white border-[#1A1410]'
-                    : 'bg-white text-[#1A1410] border-[#E3DED5] hover:bg-[#F2EFE8]'
+                    ? 'bg-[#18191D] text-white border-[#18191D]'
+                    : 'bg-white text-[#18191D] border-[#E4E5EA] hover:bg-[#F1F2F6]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -395,8 +395,8 @@ export function RecipeBrowser({
               onClick={() => setCategory('All')}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 category === 'All'
-                  ? 'bg-[#C84B14] text-white font-semibold'
-                  : 'bg-[#F2EFE8] text-[#61564D] hover:text-[#1A1410]'
+                  ? 'bg-[#A92F14] text-white font-semibold'
+                  : 'bg-[#F1F2F6] text-[#5B5E68] hover:text-[#18191D]'
               }`}
             >
               {t.allCategories}
@@ -408,8 +408,8 @@ export function RecipeBrowser({
                 onClick={() => setCategory(cat)}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   category === cat
-                    ? 'bg-[#C84B14] text-white font-semibold'
-                    : 'bg-[#F2EFE8] text-[#61564D] hover:text-[#1A1410]'
+                    ? 'bg-[#A92F14] text-white font-semibold'
+                    : 'bg-[#F1F2F6] text-[#5B5E68] hover:text-[#18191D]'
                 }`}
               >
                 {localizeCategory(cat, lang)}
@@ -419,15 +419,15 @@ export function RecipeBrowser({
 
           {/* Expandable Advanced Filters */}
           {showAdvanced && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-[#E3DED5]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-[#E4E5EA]">
               <div>
-                <label className="block text-xs font-medium text-[#61564D] mb-1">
+                <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                   {t.spiceLevelLabel}
                 </label>
                 <select
                   value={spice}
                   onChange={(e) => setSpice(e.target.value as 'All' | SpiceLevel)}
-                  className="w-full px-3 py-2 text-xs bg-[#F7F5F0] border border-[#E3DED5] rounded-lg text-[#1A1410] focus:outline-none focus:border-[#C84B14]"
+                  className="w-full px-3 py-2 text-xs bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14]"
                 >
                   <option value="All">{t.anySpice}</option>
                   <option value="Mild">{localizeSpice('Mild', lang)}</option>
@@ -437,13 +437,13 @@ export function RecipeBrowser({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#61564D] mb-1">
+                <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                   {t.totalTimeLabel}
                 </label>
                 <select
                   value={timeFilter}
                   onChange={(e) => setTimeFilter(e.target.value as TimeFilter)}
-                  className="w-full px-3 py-2 text-xs bg-[#F7F5F0] border border-[#E3DED5] rounded-lg text-[#1A1410] focus:outline-none focus:border-[#C84B14]"
+                  className="w-full px-3 py-2 text-xs bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14]"
                 >
                   <option value="all">{t.anyTime}</option>
                   <option value="under30">{t.quickTime}</option>
@@ -453,13 +453,13 @@ export function RecipeBrowser({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#61564D] mb-1">
+                <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                   {t.calPerPersonLabel}
                 </label>
                 <select
                   value={calorieFilter}
                   onChange={(e) => setCalorieFilter(e.target.value as CalorieFilter)}
-                  className="w-full px-3 py-2 text-xs bg-[#F7F5F0] border border-[#E3DED5] rounded-lg text-[#1A1410] focus:outline-none focus:border-[#C84B14]"
+                  className="w-full px-3 py-2 text-xs bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14]"
                 >
                   <option value="all">{t.anyCalories}</option>
                   <option value="under200">{t.lightCal}</option>
@@ -469,13 +469,13 @@ export function RecipeBrowser({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#61564D] mb-1">
+                <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                   {t.sortByLabel}
                 </label>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="w-full px-3 py-2 text-xs bg-[#F7F5F0] border border-[#E3DED5] rounded-lg text-[#1A1410] focus:outline-none focus:border-[#C84B14]"
+                  className="w-full px-3 py-2 text-xs bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14]"
                 >
                   <option value="featured">{t.sortFeatured}</option>
                   <option value="quickest">{t.sortQuickest}</option>
@@ -488,20 +488,20 @@ export function RecipeBrowser({
           )}
 
           {/* Active Results Summary */}
-          <div className="flex items-center justify-between text-xs text-[#61564D] pt-1">
+          <div className="flex items-center justify-between text-xs text-[#5B5E68] pt-1">
             <span>
               {hasActiveFilters ? (
                 isTelugu ? (
                   <>
                     సరిపోయే వంటకాలు:{' '}
-                    <strong className="font-mono tabular-nums text-[#1A1410]">
+                    <strong className="font-mono tabular-nums text-[#18191D]">
                       {filteredRecipes.length}
                     </strong>
                   </>
                 ) : (
                   <>
                     {t.showingLabel}{' '}
-                    <strong className="font-mono tabular-nums text-[#1A1410]">
+                    <strong className="font-mono tabular-nums text-[#18191D]">
                       {filteredRecipes.length}
                     </strong>{' '}
                     matching recipes
@@ -517,7 +517,7 @@ export function RecipeBrowser({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-[#C84B14] hover:underline font-semibold cursor-pointer"
+                className="text-[#A92F14] hover:underline font-semibold cursor-pointer"
               >
                 {t.resetFilters}
               </button>
@@ -527,16 +527,16 @@ export function RecipeBrowser({
 
         {/* Empty State */}
         {filteredRecipes.length === 0 ? (
-          <div className="bg-white border border-[#E3DED5] rounded-2xl p-12 text-center space-y-3">
-            <UtensilsCrossed className="w-8 h-8 text-[#61564D] mx-auto" />
-            <h3 className="font-display text-xl font-semibold text-[#1A1410]">
+          <div className="bg-white border border-[#E4E5EA] rounded-2xl p-12 text-center space-y-3">
+            <UtensilsCrossed className="w-8 h-8 text-[#5B5E68] mx-auto" />
+            <h3 className="font-display text-xl font-semibold text-[#18191D]">
               {t.noRecipesTitle}
             </h3>
-            <p className="text-sm text-[#61564D] max-w-md mx-auto">{t.noRecipesBody}</p>
+            <p className="text-sm text-[#5B5E68] max-w-md mx-auto">{t.noRecipesBody}</p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-xl transition-colors cursor-pointer"
+              className="mt-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-xl transition-colors cursor-pointer"
             >
               {t.showAll60}
             </button>
@@ -552,14 +552,14 @@ export function RecipeBrowser({
               return (
                 <article
                   key={recipe.id}
-                  className="group bg-white border border-[#E3DED5] rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#1A1410]/8"
+                  className="group bg-white border border-[#E4E5EA] rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#18191D]/8"
                 >
                   <button
                     type="button"
                     onClick={() => onSelectRecipe(recipe)}
-                    className="block text-left w-full focus-visible:outline-2 focus-visible:outline-[#C84B14] cursor-pointer"
+                    className="block text-left w-full focus-visible:outline-2 focus-visible:outline-[#A92F14] cursor-pointer"
                   >
-                    <div className="aspect-[4/3] w-full bg-[#EFECE5] overflow-hidden relative">
+                    <div className="aspect-[4/3] w-full bg-[#F1F2F6] overflow-hidden relative">
                       <img
                         src={getRecipeImage(recipe)}
                         alt={meta.name}
@@ -573,19 +573,19 @@ export function RecipeBrowser({
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-2.5">
                       {/* Clean unboxed metadata with authentic Veg / Non-Veg symbol */}
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#61564D]">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5B5E68]">
                         <span className="inline-flex items-center gap-1.5 font-semibold">
                           <DietaryMark type={recipe.dietary} />
                           <span
                             className={
-                              recipe.dietary === 'Veg' ? 'text-[#236B36]' : 'text-[#B83227]'
+                              recipe.dietary === 'Veg' ? 'text-[#1E6B43]' : 'text-[#B83227]'
                             }
                           >
                             {localizeDietary(recipe.dietary, lang)}
                           </span>
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-medium text-[#1A1410]">
+                        <span className="font-medium text-[#18191D]">
                           {localizeRegion(recipe.region, lang)}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -597,31 +597,34 @@ export function RecipeBrowser({
                         onClick={() => onSelectRecipe(recipe)}
                         className="block text-left w-full cursor-pointer"
                       >
-                        <h3 className="font-display text-[1.15rem] font-semibold text-[#1A1410] group-hover:text-[#C84B14] transition-colors leading-snug">
+                        <h3 className="font-display text-[1.15rem] font-semibold text-[#18191D] group-hover:text-[#A92F14] transition-colors leading-snug">
                           {meta.name}
                         </h3>
                         {meta.subtitle && (
-                          <p className="text-xs text-[#61564D] mt-0.5 line-clamp-1">
+                          <p className="text-xs text-[#5B5E68] mt-0.5 line-clamp-1">
                             {meta.subtitle}
                           </p>
                         )}
                       </button>
 
-                      <p className="text-sm text-[#61564D] line-clamp-2 leading-relaxed">
+                      <p className="text-sm text-[#5B5E68] line-clamp-2 leading-relaxed">
                         {meta.description}
                       </p>
 
                       {/* Quiet single-line nutrition & time stats */}
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1 text-xs text-[#61564D] font-mono tabular-nums">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1 text-xs text-[#5B5E68] font-mono tabular-nums">
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-[#C84B14]" />
+                          <Clock className="w-3.5 h-3.5 text-[#A92F14]" />
                           {isTelugu ? `${totalMinutes} నిమి.` : `${totalMinutes}m`}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span>{recipe.nutrition.calories} kcal</span>
+                        <span>
+                          {recipe.nutrition.calories} {isTelugu ? 'కేలరీలు' : 'kcal'}
+                        </span>
                         <span aria-hidden="true">·</span>
                         <span>
-                          {recipe.nutrition.protein}g {t.proteinShort}
+                          {recipe.nutrition.protein}
+                          {isTelugu ? ' గ్రా.' : 'g'} {t.proteinShort}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span className="font-sans">
@@ -630,10 +633,10 @@ export function RecipeBrowser({
                       </div>
                     </div>
 
-                    <div className="pt-3.5 border-t border-[#EFECE5] flex items-center justify-between gap-3">
+                    <div className="pt-3.5 border-t border-[#F1F2F6] flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-[11px] text-[#61564D]">{t.mealKit2p}</p>
-                        <p className="font-mono tabular-nums text-base font-semibold text-[#1A1410]">
+                        <p className="text-[11px] text-[#5B5E68]">{t.mealKit2p}</p>
+                        <p className="font-mono tabular-nums text-base font-semibold text-[#18191D]">
                           {formatINR(kitForTwo)}
                         </p>
                       </div>
@@ -642,7 +645,7 @@ export function RecipeBrowser({
                         <button
                           type="button"
                           onClick={() => onAddMealKit(recipe, 2)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1A1410] bg-[#F2EFE8] hover:bg-[#E5E0D6] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <ShoppingBag className="w-3.5 h-3.5" />
                           <span>{t.addKitShort}</span>
@@ -650,7 +653,7 @@ export function RecipeBrowser({
                         <button
                           type="button"
                           onClick={() => onSelectRecipe(recipe)}
-                          className="px-3.5 py-2 text-xs font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                          className="px-3.5 py-2 text-xs font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
                         >
                           {t.cookAndScale}
                         </button>

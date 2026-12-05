@@ -208,28 +208,28 @@ export function MealPlannerView({
   return (
     <div className="space-y-8">
       {/* Header Bar */}
-      <div className="bg-white border border-[#E5E2DC] rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E4E5EA] rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-display text-3xl font-semibold text-[#1C1510]">
+          <h1 className="font-display text-3xl font-semibold text-[#18191D]">
             {t.plannerTitle}
           </h1>
-          <p className="text-sm text-[#63584F]">{t.plannerSub}</p>
+          <p className="text-sm text-[#5B5E68]">{t.plannerSub}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onLoadStarterWeek}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#1C1510] bg-[#F3F2EE] hover:bg-[#E5E2DC] rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-lg transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#C84B14]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#A92F14]" />
             <span>{t.loadCuratedWeek}</span>
           </button>
           {plannedEntries.length > 0 && (
             <button
               type="button"
               onClick={onClearWeek}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#63584F] hover:text-[#C84B14] border border-[#E5E2DC] rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#5B5E68] hover:text-[#A92F14] border border-[#E4E5EA] rounded-lg transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>{t.clearWord}</span>
@@ -266,15 +266,17 @@ export function MealPlannerView({
           return (
             <section
               key={day}
-              className="bg-white border border-[#E5E2DC] rounded-xl p-4 flex flex-col justify-between gap-4"
+              className="bg-white border border-[#E4E5EA] rounded-xl p-4 flex flex-col justify-between gap-4"
             >
               <div className="space-y-3">
-                <div className="flex items-baseline justify-between pb-2.5 border-b border-[#E5E2DC]">
-                  <h2 className="font-display text-lg font-semibold text-[#1C1510]">
+                <div className="flex items-baseline justify-between pb-2.5 border-b border-[#E4E5EA]">
+                  <h2 className="font-display text-lg font-semibold text-[#18191D]">
                     {localizeDay(day, lang)}
                   </h2>
-                  <span className="font-mono tabular-nums text-xs text-[#63584F]">
-                    {dayNutrition.calories > 0 ? `${dayNutrition.calories} kcal/p` : t.openWord}
+                  <span className="font-mono tabular-nums text-xs text-[#5B5E68]">
+                    {dayNutrition.calories > 0
+                      ? `${dayNutrition.calories} ${isTelugu ? 'కేలరీలు/వ్యక్తి' : 'kcal/p'}`
+                      : t.openWord}
                   </span>
                 </div>
 
@@ -284,16 +286,16 @@ export function MealPlannerView({
                     return (
                       <div
                         key={slot}
-                        className="rounded-lg border border-[#F3F2EE] bg-[#FAFAF9] p-2.5"
+                        className="rounded-lg border border-[#F1F2F6] bg-[#F8F8FA] p-2.5"
                       >
-                        <div className="flex items-center justify-between text-[11px] text-[#63584F] mb-1">
+                        <div className="flex items-center justify-between text-[11px] text-[#5B5E68] mb-1">
                           <span className="font-medium">{localizeMealSlot(slot, lang)}</span>
                           {recipe && entry && (
                             <button
                               type="button"
                               onClick={() => onRemoveMeal(day, slot)}
                               aria-label={`Remove ${recipe.name}`}
-                              className="text-[#8A7E74] hover:text-[#C84B14] cursor-pointer"
+                              className="text-[#6E727E] hover:text-[#A92F14] cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -305,13 +307,15 @@ export function MealPlannerView({
                             <button
                               type="button"
                               onClick={() => onOpenRecipe(recipe, entry.servings)}
-                              className="block text-left text-sm font-semibold text-[#1C1510] hover:text-[#C84B14] transition-colors leading-snug cursor-pointer"
+                              className="block text-left text-sm font-semibold text-[#18191D] hover:text-[#A92F14] transition-colors leading-snug cursor-pointer"
                             >
                               {recipeMeta.name}
                             </button>
-                            <div className="flex items-center justify-between text-[11px] text-[#63584F] font-mono tabular-nums">
+                            <div className="flex items-center justify-between text-[11px] text-[#5B5E68] font-mono tabular-nums">
                               <span>
-                                {recipe.nutrition.calories} kcal · {recipe.nutrition.protein}g P
+                                {recipe.nutrition.calories} {isTelugu ? 'కేలరీలు' : 'kcal'} ·{' '}
+                                {recipe.nutrition.protein}
+                                {isTelugu ? ' గ్రా.' : 'g'} {isTelugu ? 'ప్రో' : 'P'}
                               </span>
                               <div className="inline-flex items-center gap-1">
                                 <button
@@ -325,12 +329,12 @@ export function MealPlannerView({
                                       Math.max(1, entry.servings - 1)
                                     )
                                   }
-                                  className="w-5 h-5 rounded bg-white border border-[#E5E2DC] flex items-center justify-center hover:bg-[#F3F2EE] cursor-pointer"
+                                  className="w-5 h-5 rounded bg-white border border-[#E4E5EA] flex items-center justify-center hover:bg-[#F1F2F6] cursor-pointer"
                                 >
                                   <Minus className="w-3 h-3" />
                                 </button>
-                                <span className="px-1 text-[#1C1510] font-semibold">
-                                  {entry.servings}p
+                                <span className="px-1 text-[#18191D] font-semibold">
+                                  {isTelugu ? `${entry.servings} మంది` : `${entry.servings}p`}
                                 </span>
                                 <button
                                   type="button"
@@ -343,7 +347,7 @@ export function MealPlannerView({
                                       Math.min(16, entry.servings + 1)
                                     )
                                   }
-                                  className="w-5 h-5 rounded bg-white border border-[#E5E2DC] flex items-center justify-center hover:bg-[#F3F2EE] cursor-pointer"
+                                  className="w-5 h-5 rounded bg-white border border-[#E4E5EA] flex items-center justify-center hover:bg-[#F1F2F6] cursor-pointer"
                                 >
                                   <Plus className="w-3 h-3" />
                                 </button>
@@ -358,7 +362,7 @@ export function MealPlannerView({
                               setPickerSearch('');
                               setPickerServings(4);
                             }}
-                            className="w-full py-1.5 text-xs text-[#63584F] hover:text-[#C84B14] flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                            className="w-full py-1.5 text-xs text-[#5B5E68] hover:text-[#A92F14] flex items-center justify-center gap-1 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>{t.addDish}</span>
@@ -371,24 +375,27 @@ export function MealPlannerView({
               </div>
 
               {dayNutrition.calories > 0 && (
-                <div className="pt-2.5 border-t border-[#F3F2EE] grid grid-cols-3 gap-1 text-center text-[11px] font-mono tabular-nums text-[#63584F]">
+                <div className="pt-2.5 border-t border-[#F1F2F6] grid grid-cols-3 gap-1 text-center text-[11px] font-mono tabular-nums text-[#5B5E68]">
                   <div>
-                    <span className="text-[#2E5E36] font-semibold">
-                      {Math.round(dayNutrition.protein)}g
+                    <span className="text-[#1E6B43] font-semibold">
+                      {Math.round(dayNutrition.protein)}
+                      {isTelugu ? ' గ్రా.' : 'g'}
                     </span>{' '}
-                    P
+                    {isTelugu ? 'ప్రో' : 'P'}
                   </div>
                   <div>
-                    <span className="text-[#C84B14] font-semibold">
-                      {Math.round(dayNutrition.carbs)}g
+                    <span className="text-[#A92F14] font-semibold">
+                      {Math.round(dayNutrition.carbs)}
+                      {isTelugu ? ' గ్రా.' : 'g'}
                     </span>{' '}
-                    C
+                    {isTelugu ? 'కార్బ్స్' : 'C'}
                   </div>
                   <div>
                     <span className="text-[#B7791F] font-semibold">
-                      {Math.round(dayNutrition.fat)}g
+                      {Math.round(dayNutrition.fat)}
+                      {isTelugu ? ' గ్రా.' : 'g'}
                     </span>{' '}
-                    F
+                    {isTelugu ? 'కొవ్వు' : 'F'}
                   </div>
                 </div>
               )}
@@ -398,13 +405,13 @@ export function MealPlannerView({
       </div>
 
       {/* Consolidated Weekly Ingredient Check & Direct Order Section */}
-      <section className="bg-white border border-[#E5E2DC] rounded-2xl p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E5E2DC]">
+      <section className="bg-white border border-[#E4E5EA] rounded-2xl p-6 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E4E5EA]">
           <div>
-            <h2 className="font-display text-2xl font-semibold text-[#1C1510]">
+            <h2 className="font-display text-2xl font-semibold text-[#18191D]">
               {t.weeklyCheckoutTitle}
             </h2>
-            <p className="text-sm text-[#63584F] mt-0.5">
+            <p className="text-sm text-[#5B5E68] mt-0.5">
               {plannedEntries.length === 0
                 ? t.weeklyEmptyHint
                 : `${plannedEntries.length} ${t.plannedMealsWord} · ${consolidatedIngredients.length} ${t.uniqueItemsWord} (${missingWeeklyCartItems.length} ${t.missingWord}).`}
@@ -425,7 +432,7 @@ export function MealPlannerView({
                           : `Added ${missingWeeklyCartItems.length} missing weekly ingredients to cart`
                       )
                     }
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#1C1510] bg-[#F3F2EE] hover:bg-[#E5E2DC] rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-lg transition-colors cursor-pointer"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>
@@ -442,7 +449,7 @@ export function MealPlannerView({
                           : `Weekly Missing Ingredients (${missingWeeklyCartItems.length} items)`
                       )
                     }
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-lg transition-colors cursor-pointer"
                   >
                     <Zap className="w-3.5 h-3.5" />
                     <span>
@@ -461,7 +468,7 @@ export function MealPlannerView({
                       : `Added ${weeklyMealKitItems.length} weekly meal kits to cart`
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#2E5E36] hover:bg-[#234A2A] rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1E6B43] hover:bg-[#175535] rounded-lg transition-colors cursor-pointer"
               >
                 <Calendar className="w-3.5 h-3.5" />
                 <span>
@@ -479,8 +486,8 @@ export function MealPlannerView({
                 key={item.pantryId}
                 className={`p-3 rounded-xl border flex items-start justify-between gap-3 cursor-pointer transition-colors ${
                   item.owned
-                    ? 'bg-[#FAFAF9] border-[#E5E2DC]'
-                    : 'bg-white border-[#E5E2DC] hover:border-[#C84B14]'
+                    ? 'bg-[#F8F8FA] border-[#E4E5EA]'
+                    : 'bg-white border-[#E4E5EA] hover:border-[#A92F14]'
                 }`}
               >
                 <div className="flex items-start gap-2.5 min-w-0">
@@ -488,23 +495,23 @@ export function MealPlannerView({
                     type="checkbox"
                     checked={item.owned}
                     onChange={() => onToggleOwned(item.pantryId)}
-                    className="mt-0.5 w-4 h-4 accent-[#2E5E36] shrink-0 cursor-pointer"
+                    className="mt-0.5 w-4 h-4 accent-[#1E6B43] shrink-0 cursor-pointer"
                   />
                   <div className="min-w-0">
                     <p
                       className={`text-sm font-medium truncate ${
-                        item.owned ? 'line-through text-[#8A7E74]' : 'text-[#1C1510]'
+                        item.owned ? 'line-through text-[#6E727E]' : 'text-[#18191D]'
                       }`}
                     >
                       {item.pantry.name}
                     </p>
-                    <p className="text-[11px] text-[#63584F] mt-0.5">
+                    <p className="text-[11px] text-[#5B5E68] mt-0.5">
                       {item.owned ? (
-                        <span className="text-[#2E5E36] font-medium inline-flex items-center gap-1">
+                        <span className="text-[#1E6B43] font-medium inline-flex items-center gap-1">
                           <Check className="w-3 h-3" /> {t.inKitchenShort}
                         </span>
                       ) : (
-                        <span className="text-[#C84B14] font-semibold">{t.missingWord}</span>
+                        <span className="text-[#A92F14] font-semibold">{t.missingWord}</span>
                       )}{' '}
                       · {t.usedInWord} {item.usedInCount}{' '}
                       {item.usedInCount === 1 ? t.mealWord : t.mealsWord}
@@ -513,10 +520,10 @@ export function MealPlannerView({
                 </div>
                 {!item.owned && (
                   <div className="text-right font-mono tabular-nums shrink-0">
-                    <p className="text-xs font-semibold text-[#1C1510]">
+                    <p className="text-xs font-semibold text-[#18191D]">
                       {formatINR(item.pantry.price * item.packsNeeded)}
                     </p>
-                    <p className="text-[10px] text-[#63584F]">
+                    <p className="text-[10px] text-[#5B5E68]">
                       {item.packsNeeded} × {item.pantry.packSize}
                     </p>
                   </div>
@@ -535,44 +542,44 @@ export function MealPlannerView({
           aria-modal="true"
           aria-label={`Choose recipe for ${pickerTarget.day} ${pickerTarget.slot}`}
         >
-          <div className="bg-white border border-[#E5E2DC] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
-            <div className="p-5 border-b border-[#E5E2DC] flex items-center justify-between gap-4">
+          <div className="bg-white border border-[#E4E5EA] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
+            <div className="p-5 border-b border-[#E4E5EA] flex items-center justify-between gap-4">
               <div>
-                <h3 className="font-display text-xl font-semibold text-[#1C1510]">
+                <h3 className="font-display text-xl font-semibold text-[#18191D]">
                   {t.selectDishTitle} · {localizeDay(pickerTarget.day, lang)}{' '}
                   {localizeMealSlot(pickerTarget.slot, lang)}
                 </h3>
-                <p className="text-xs text-[#63584F] mt-0.5">{t.chooseFrom60}</p>
+                <p className="text-xs text-[#5B5E68] mt-0.5">{t.chooseFrom60}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setPickerTarget(null)}
                 aria-label="Close dish selector"
-                className="p-2 text-[#63584F] hover:text-[#1C1510] rounded-lg hover:bg-[#F3F2EE] cursor-pointer"
+                className="p-2 text-[#5B5E68] hover:text-[#18191D] rounded-lg hover:bg-[#F1F2F6] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-4 border-b border-[#E5E2DC] flex flex-wrap items-center gap-3 bg-[#FAFAF9]">
+            <div className="p-4 border-b border-[#E4E5EA] flex flex-wrap items-center gap-3 bg-[#F8F8FA]">
               <div className="relative flex-1 min-w-[200px]">
-                <Search className="w-4 h-4 text-[#63584F] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#5B5E68] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={pickerSearch}
                   onChange={(e) => setPickerSearch(e.target.value)}
                   placeholder={t.filterDishesPlaceholder}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E5E2DC] rounded-lg focus:outline-none focus:border-[#C84B14]"
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14]"
                 />
               </div>
 
               <div className="flex items-center gap-2 text-xs">
-                <span className="text-[#63584F] font-medium">{t.personsLabel}</span>
-                <div className="inline-flex items-center gap-1 bg-white border border-[#E5E2DC] rounded-lg p-1">
+                <span className="text-[#5B5E68] font-medium">{t.personsLabel}</span>
+                <div className="inline-flex items-center gap-1 bg-white border border-[#E4E5EA] rounded-lg p-1">
                   <button
                     type="button"
                     onClick={() => setPickerServings((s) => Math.max(1, s - 1))}
-                    className="w-6 h-6 flex items-center justify-center hover:bg-[#F3F2EE] rounded cursor-pointer"
+                    className="w-6 h-6 flex items-center justify-center hover:bg-[#F1F2F6] rounded cursor-pointer"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
@@ -582,7 +589,7 @@ export function MealPlannerView({
                   <button
                     type="button"
                     onClick={() => setPickerServings((s) => Math.min(16, s + 1))}
-                    className="w-6 h-6 flex items-center justify-center hover:bg-[#F3F2EE] rounded cursor-pointer"
+                    className="w-6 h-6 flex items-center justify-center hover:bg-[#F1F2F6] rounded cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
@@ -590,7 +597,7 @@ export function MealPlannerView({
               </div>
             </div>
 
-            <div className="overflow-y-auto p-4 divide-y divide-[#F3F2EE]">
+            <div className="overflow-y-auto p-4 divide-y divide-[#F1F2F6]">
               {pickerRecipes.map((r) => {
                 const rm = getLocalizedRecipeMeta(r, lang);
                 return (
@@ -599,19 +606,21 @@ export function MealPlannerView({
                     className="py-3 flex items-center justify-between gap-4"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-[#1C1510]">
+                      <p className="text-sm font-semibold text-[#18191D]">
                         {rm.name}{' '}
                         {rm.subtitle && (
-                          <span className="text-xs font-normal text-[#63584F]">
+                          <span className="text-xs font-normal text-[#5B5E68]">
                             · {rm.subtitle}
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-[#63584F] mt-0.5 font-mono tabular-nums">
+                      <p className="text-xs text-[#5B5E68] mt-0.5 font-mono tabular-nums">
                         <span className="font-sans">
                           {localizeRegion(r.region, lang)} · {localizeCategory(r.category, lang)}
                         </span>{' '}
-                        · {r.nutrition.calories} kcal · {r.nutrition.protein}g {t.proteinShort}
+                        · {r.nutrition.calories} {isTelugu ? 'కేలరీలు' : 'kcal'} ·{' '}
+                        {r.nutrition.protein}
+                        {isTelugu ? ' గ్రా.' : 'g'} {t.proteinShort}
                       </p>
                     </div>
                     <button
@@ -620,7 +629,7 @@ export function MealPlannerView({
                         onAssignMeal(pickerTarget.day, pickerTarget.slot, r.id, pickerServings);
                         setPickerTarget(null);
                       }}
-                      className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {t.selectBtn}
                     </button>

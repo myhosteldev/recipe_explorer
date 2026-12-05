@@ -10,11 +10,14 @@ import {
   scaleNutrition,
 } from './scaling';
 import {
+  TELUGU_PANTRY_META,
+  TELUGU_RECIPE_META,
   getLocalizedRecipeMeta,
   getLocalizedScaledSteps,
   localizeIngredientName,
   localizeUnitText,
 } from '../i18n/recipeTelugu';
+import { localizeCategory, localizeRegion } from '../i18n/translations';
 
 export interface StepTiming {
   seconds: number;
@@ -214,27 +217,64 @@ export interface BotActionResult {
 }
 
 function findMatchingRecipes(query: string): Recipe[] {
-  const q = query.toLowerCase();
-  // Exact or substring dish name match first
-  const exactMatches = ALL_RECIPES.filter(
-    (r) =>
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  // Exact or substring dish name match first (English & Telugu)
+  const exactMatches = ALL_RECIPES.filter((r) => {
+    const teMeta = TELUGU_RECIPE_META[r.id];
+    return (
       q.includes(r.name.toLowerCase()) ||
-      (r.subtitle && q.includes(r.subtitle.toLowerCase()))
-  );
+      (r.subtitle && q.includes(r.subtitle.toLowerCase())) ||
+      (teMeta &&
+        (q.includes(teMeta.name.toLowerCase()) || q.includes(teMeta.subtitle.toLowerCase())))
+    );
+  });
   if (exactMatches.length > 0) return exactMatches;
 
-  // Token overlap matching
+  // Token overlap matching across English and Telugu names/ingredients
   const words = q
-    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 3 && !['how', 'make', 'cook', 'recipe', 'for', 'the', 'show', 'tell', 'give', 'with', 'andhra', 'telangana', 'persons', 'people', 'dish', 'dishes'].includes(w));
+    .filter(
+      (w) =>
+        w.length >= 2 &&
+        ![
+          'how',
+          'make',
+          'cook',
+          'recipe',
+          'for',
+          'the',
+          'show',
+          'tell',
+          'give',
+          'with',
+          'andhra',
+          'telangana',
+          'persons',
+          'people',
+          'dish',
+          'dishes',
+          'వండు',
+          'చూపించు',
+          'ఆంధ్ర',
+          'తెలంగాణ',
+        ].includes(w)
+    );
 
   if (words.length === 0) return [];
 
   return ALL_RECIPES.filter((r) => {
-    const haystack = `${r.name} ${r.subtitle ?? ''} ${r.category} ${r.ingredients
-      .map((i) => i.name)
-      .join(' ')}`.toLowerCase();
+    const teMeta = TELUGU_RECIPE_META[r.id];
+    const ingNames = r.ingredients
+      .map((i) => {
+        const tePantry = TELUGU_PANTRY_META[i.pantryId];
+        return `${i.name} ${tePantry?.name ?? ''}`;
+      })
+      .join(' ');
+    const haystack = `${r.name} ${r.subtitle ?? ''} ${r.category} ${teMeta?.name ?? ''} ${
+      teMeta?.subtitle ?? ''
+    } ${ingNames}`.toLowerCase();
     return words.every((w) => haystack.includes(w));
   });
 }
@@ -508,7 +548,7 @@ export function processBotCommand(params: {
     const per = targetRecipe.nutrition;
     const tot = scaleNutrition(per, targetServings);
     const reply = isTe
-      ? `${targetMeta.name} పోషకాలు:\n• ఒక్కో వ్యక్తికి: ${per.calories} kcal · ప్రోటీన్ ${per.protein} గ్రా · కార్బ్స్ ${per.carbs} గ్రా · కొవ్వు ${per.fat} గ్రా · ఫైబర్ ${per.fiber} గ్రా.\n• మొత్తం (${personsText}): ${tot.calories} kcal · ప్రోటీన్ ${tot.protein} గ్రా.`
+      ? `${targetMeta.name} పోషకాలు:\n• ఒక్కో వ్యక్తికి: ${per.calories} కేలరీలు · ప్రోటీన్ ${per.protein} గ్రా · కార్బ్స్ ${per.carbs} గ్రా · కొవ్వు ${per.fat} గ్రా · ఫైబర్ ${per.fiber} గ్రా.\n• మొత్తం (${personsText}): ${tot.calories} కేలరీలు · ప్రోటీన్ ${tot.protein} గ్రా.`
       : `Nutrition for ${targetRecipe.name}:\n` +
         `• Per Person: ${per.calories} kcal · ${per.protein}g protein · ${per.carbs}g carbs · ${per.fat}g fat · ${per.fiber}g fiber · ${per.sodium}mg sodium.\n` +
         `• Total Batch (${personsText}): ${tot.calories} kcal · ${tot.protein}g protein · ${tot.carbs}g carbs · ${tot.fat}g fat.`;
@@ -536,30 +576,53 @@ export function processBotCommand(params: {
   }
 
   // 8. Meal kit & pricing
-  if (/(kit|price|cost|order|deliver)/.test(q)) {
+  if (/(kit|price|cost|order|deliver)/.test(q) || raw.includes('కిట్') || raw.includes('ధర') || raw.includes('డెలివరీ')) {
     const kitPrice = getMealKitPrice(targetRecipe, targetServings);
-    const msg = `The pre-portioned ${targetRecipe.name} Meal Kit for ${targetServings} ${targetServings === 1 ? 'person' : 'persons'} costs ${formatINR(kitPrice)} (${formatINR(Math.round(kitPrice / targetServings))} per person), delivered fresh with exact spices and produce.`;
+    const perPerson = formatINR(Math.round(kitPrice / targetServings));
+    const msg = isTe
+      ? `${personsText} కోసం ${targetMeta.name} మీల్ కిట్ ధర ${formatINR(kitPrice)} (ఒక్కో వ్యక్తికి ${perPerson}). తాజా కూరగాయలు మరియు మసాలాలతో 20 నిమిషాల్లోపు డోర్‌స్టెప్ డెలివరీ చేయబడుతుంది.`
+      : `The pre-portioned ${targetRecipe.name} Meal Kit for ${targetServings} ${targetServings === 1 ? 'person' : 'persons'} costs ${formatINR(kitPrice)} (${perPerson} per person), delivered fresh in under 20 minutes with exact spices and produce.`;
     return { reply: msg, spokenText: msg };
   }
 
-  // 9. Category / Region recommendations from the 60 fixed recipes
-  if (/(suggest|recommend|list|show|andhra|telangana|breakfast|rice|curry|chutney|snack|sweet|non-veg|veg)/.test(q)) {
+  // 9. Category / Region recommendations from the recipes
+  if (
+    /(suggest|recommend|list|show|andhra|telangana|breakfast|rice|curry|chutney|snack|sweet|non-veg|veg)/.test(q) ||
+    raw.includes('సూచించు') ||
+    raw.includes('ఆంధ్ర') ||
+    raw.includes('తెలంగాణ') ||
+    raw.includes('వంటకాలు')
+  ) {
     let pool = ALL_RECIPES;
-    if (q.includes('andhra')) pool = pool.filter((r) => r.region === 'Andhra');
-    if (q.includes('telangana')) pool = pool.filter((r) => r.region === 'Telangana');
-    if (q.includes('non-veg') || q.includes('chicken') || q.includes('mutton')) {
+    if (q.includes('andhra') || raw.includes('ఆంధ్ర')) pool = pool.filter((r) => r.region === 'Andhra');
+    if (q.includes('telangana') || raw.includes('తెలంగాణ')) pool = pool.filter((r) => r.region === 'Telangana');
+    if (q.includes('non-veg') || q.includes('chicken') || q.includes('mutton') || raw.includes('మాంసాహారం') || raw.includes('చికెన్')) {
       pool = pool.filter((r) => r.dietary === 'Non-Veg');
-    } else if (q.includes('veg')) {
+    } else if (q.includes('veg') || raw.includes('శాకాహారం')) {
       pool = pool.filter((r) => r.dietary === 'Veg');
     }
-    if (q.includes('rice')) pool = pool.filter((r) => r.category === 'Rice Varieties');
-    if (q.includes('breakfast') || q.includes('tiffin')) pool = pool.filter((r) => r.category === 'Breakfast & Tiffins');
-    if (q.includes('curries') || q.includes('curry')) pool = pool.filter((r) => r.category === 'Curries & Vegetables');
-    if (q.includes('chutney') || q.includes('pickle') || q.includes('pachadi')) pool = pool.filter((r) => r.category === 'Chutneys & Pickles');
-    if (q.includes('snack') || q.includes('sweet')) pool = pool.filter((r) => r.category === 'Snacks & Sweets');
+    if (q.includes('rice') || raw.includes('అన్నం')) pool = pool.filter((r) => r.category === 'Rice Varieties');
+    if (q.includes('breakfast') || q.includes('tiffin') || raw.includes('టిఫిన్')) pool = pool.filter((r) => r.category === 'Breakfast & Tiffins');
+    if (q.includes('curries') || q.includes('curry') || raw.includes('కూర')) pool = pool.filter((r) => r.category === 'Curries & Vegetables');
+    if (q.includes('chutney') || q.includes('pickle') || q.includes('pachadi') || raw.includes('పచ్చడి')) pool = pool.filter((r) => r.category === 'Chutneys & Pickles');
+    if (q.includes('snack') || q.includes('sweet') || raw.includes('స్వీట్')) pool = pool.filter((r) => r.category === 'Snacks & Sweets');
 
     const top = pool.slice(0, 6);
     if (top.length > 0) {
+      if (isTe) {
+        const list = top
+          .map((r) => {
+            const rm = getLocalizedRecipeMeta(r, 'te');
+            return `• ${rm.name} (${localizeRegion(r.region, 'te')} · ${r.prepMinutes + r.cookMinutes} నిమి. · ${r.nutrition.calories} కేలరీలు)`;
+          })
+          .join('\n');
+        const firstMeta = getLocalizedRecipeMeta(top[0], 'te');
+        const reply = `మా వంటకాల నుండి సరిపోయే వంటకాలు:\n${list}\nవంటకం పేరు టైప్ చేసి (ఉదా: "${firstMeta.name} వండు") దశలను చూడండి.`;
+        return {
+          reply,
+          spokenText: `సరిపోయే ${top.length} వంటకాలు ఇవి: ${top.map((r) => getLocalizedRecipeMeta(r, 'te').name).join(', ')}. ఏదైనా వంటకం పేరు చెబితే వంట ప్రారంభించవచ్చు.`,
+        };
+      }
       const list = top
         .map((r) => `• ${r.name} (${r.region} · ${r.prepMinutes + r.cookMinutes}m · ${r.nutrition.calories} kcal)`)
         .join('\n');
@@ -575,10 +638,16 @@ export function processBotCommand(params: {
   if (matchedDishes.length > 1) {
     const list = matchedDishes
       .slice(0, 5)
-      .map((r) => `• ${r.name} (${r.region} · ${r.category})`)
+      .map((r) =>
+        isTe
+          ? `• ${getLocalizedRecipeMeta(r, 'te').name} (${localizeRegion(r.region, 'te')} · ${localizeCategory(r.category, 'te')})`
+          : `• ${r.name} (${r.region} · ${r.category})`
+      )
       .join('\n');
     return {
-      reply: `I found ${matchedDishes.length} matching recipes:\n${list}\nSelect one from the dropdown or type its exact name to load its steps.`,
+      reply: isTe
+        ? `సరిపోయే ${matchedDishes.length} వంటకాలు లభించాయి:\n${list}\nదయచేసి డ్రాప్‌డౌన్ నుండి ఎంచుకోండి లేదా పూర్తి పేరు టైప్ చేయండి.`
+        : `I found ${matchedDishes.length} matching recipes:\n${list}\nSelect one from the dropdown or type its exact name to load its steps.`,
     };
   }
 

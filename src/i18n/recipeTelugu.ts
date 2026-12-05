@@ -1,6 +1,7 @@
 import type { Language } from '../context/LanguageContext';
 import type { PantryItem, Recipe } from '../types';
 import { formatCookingAmount, getScaledSteps } from '../utils/scaling';
+import { TELUGU_RECIPE_STEPS } from './recipeStepsTelugu';
 
 export interface TeluguRecipeMeta {
   name: string;
@@ -54,7 +55,7 @@ export const TELUGU_RECIPE_META: Record<string, TeluguRecipeMeta> = {
   },
   'andhra-8-upma-pesarattu': {
     name: 'ఉప్మా పెసరట్టు',
-    subtitle: 'MLA పెసరట్టు (రవ్వ ఉప్మాతో)',
+    subtitle: 'ఎమ్మెల్యే పెసరట్టు (రవ్వ ఉప్మాతో)',
     description:
       'బంగారు రంగులో కాల్చిన పెసరట్టు మధ్యలో వేడివేడి నెయ్యి రవ్వ ఉప్మా పెట్టి అల్లం పచ్చడితో వడ్డించే ప్రసిద్ధ ఆంధ్ర టిఫిన్.',
   },
@@ -844,6 +845,8 @@ export function localizeUnitText(amountText: string, lang: Language): string {
     .replace(/\bpiece\b/gi, 'ముక్క')
     .replace(/\binch\b/gi, 'అంగుళం')
     .replace(/\bpcs\b/gi, 'ముక్కలు')
+    .replace(/\bpc\b/gi, 'ముక్క')
+    .replace(/\bmedium\b/gi, 'మధ్యస్థ')
     .replace(/\bwhole\b/gi, 'పూర్తి');
 }
 
@@ -851,6 +854,7 @@ export function localizeIngredientNote(note: string | undefined, lang: Language)
   if (!note || lang === 'en') return note;
   return note
     .replace(/peeled & grated/gi, 'తొక్క తీసి తురిమినది')
+    .replace(/peeled & diced/gi, 'తొక్క తీసి ముక్కలుగా కోసినది')
     .replace(/finely chopped/gi, 'సన్నగా తరిగినది')
     .replace(/thinly sliced/gi, 'పల్చగా తరిగినది')
     .replace(/soaked/gi, 'నానబెట్టినది')
@@ -1186,7 +1190,7 @@ export function getLocalizedScaledSteps(
   const englishSteps = getScaledSteps(recipe, servings);
   if (lang === 'en') return englishSteps;
 
-  const handcrafted = TELUGU_HANDCRAFTED_STEPS[recipe.id];
+  const handcrafted = TELUGU_RECIPE_STEPS[recipe.id] ?? TELUGU_HANDCRAFTED_STEPS[recipe.id];
   if (handcrafted && handcrafted.length > 0) {
     return handcrafted.map((tpl) => scaleTeluguTemplate(tpl, recipe.baseServings, servings));
   }

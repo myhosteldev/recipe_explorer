@@ -46,19 +46,24 @@ const FREE_DELIVERY_THRESHOLD = 499;
 const DELIVERY_FEE = 35;
 
 const DELIVERY_SLOTS: DeliverySlot[] = [
-  'Express (60–90 mins)',
-  'Tomorrow Morning (7:00 – 10:00 AM)',
-  'Tomorrow Evening (5:00 – 8:00 PM)',
+  'Express (Under 20 mins)',
+  'Priority Quick (10–14 mins)',
+  'Instant Dispatch (15–19 mins)',
 ];
 
-const UPI_APPS = ['Google Pay', 'PhonePe', 'Paytm', 'BHIM UPI'];
+const UPI_APPS = [
+  { id: 'Google Pay', en: 'Google Pay', te: 'గూగుల్ పే' },
+  { id: 'PhonePe', en: 'PhonePe', te: 'ఫోన్‌పే' },
+  { id: 'Paytm', en: 'Paytm', te: 'పేటీఎం' },
+  { id: 'BHIM UPI', en: 'BHIM UPI', te: 'భీమ్ యూపీఐ' },
+];
 const BANKS = [
-  'HDFC Bank',
-  'ICICI Bank',
-  'State Bank of India',
-  'Axis Bank',
-  'Kotak Mahindra Bank',
-  'Union Bank of India',
+  { id: 'HDFC Bank', en: 'HDFC Bank', te: 'హెచ్‌డీఎఫ్‌సీ బ్యాంక్' },
+  { id: 'ICICI Bank', en: 'ICICI Bank', te: 'ఐసీఐసీఐ బ్యాంక్' },
+  { id: 'State Bank of India', en: 'State Bank of India', te: 'స్టేట్ బ్యాంక్ ఆఫ్ ఇండియా' },
+  { id: 'Axis Bank', en: 'Axis Bank', te: 'యాక్సిస్ బ్యాంక్' },
+  { id: 'Kotak Mahindra Bank', en: 'Kotak Mahindra Bank', te: 'కోటక్ మహీంద్రా బ్యాంక్' },
+  { id: 'Union Bank of India', en: 'Union Bank of India', te: 'యూనియన్ బ్యాంక్ ఆఫ్ ఇండియా' },
 ];
 
 function detectCardBrand(digits: string): 'Visa' | 'Mastercard' | 'RuPay' | 'Card' {
@@ -106,23 +111,23 @@ function DeliveryTrackerAnimation({
       ];
 
   return (
-    <div className="bg-[#1A1410] text-white rounded-2xl p-5 sm:p-6 overflow-hidden space-y-5">
+    <div className="bg-[#18191D] text-white rounded-2xl p-5 sm:p-6 overflow-hidden space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-medium text-[#F2A663]">
+          <p className="text-xs font-medium text-[#F5B971]">
             {isTelugu ? 'లైవ్ డోర్‌స్టెప్ డెలివరీ ట్రాకర్' : 'Live Doorstep Delivery Tracker'}
           </p>
           <p className="text-sm font-semibold text-white mt-0.5">
-            {stages[stage].label} · <span className="text-[#D6C8B8] font-normal">{stages[stage].sub}</span>
+            {stages[stage].label} · <span className="text-[#D4D6DE] font-normal">{stages[stage].sub}</span>
           </p>
         </div>
-        <span className="text-xs font-mono tabular-nums text-[#E9DDD0]">
+        <span className="text-xs font-mono tabular-nums text-[#E6E8EE]">
           {slotLabel}
         </span>
       </div>
 
       {/* Animated Road & Delivery Scooter Scene */}
-      <div className="relative h-24 rounded-xl bg-gradient-to-b from-[#2A2018] via-[#241B14] to-[#140F0B] border border-white/10 overflow-hidden px-5 flex items-end pb-4">
+      <div className="relative h-24 rounded-xl bg-gradient-to-b from-[#25272E] via-[#1E2026] to-[#111216] border border-white/10 overflow-hidden px-5 flex items-end pb-4">
         {/* Subtle distant skyline silhouette */}
         <svg
           aria-hidden="true"
@@ -137,20 +142,20 @@ function DeliveryTrackerAnimation({
         </svg>
 
         {/* Origin Kitchen Pin */}
-        <div className="absolute left-4 bottom-7 flex flex-col items-center gap-0.5 text-[10px] text-[#D6C8B8] z-10">
-          <div className="w-7 h-7 rounded-full bg-[#C84B14]/25 border border-[#F2A663]/60 flex items-center justify-center text-[#F2A663]">
+        <div className="absolute left-4 bottom-7 flex flex-col items-center gap-0.5 text-[10px] text-[#D4D6DE] z-10">
+          <div className="w-7 h-7 rounded-full bg-[#A92F14]/25 border border-[#F5B971]/60 flex items-center justify-center text-[#F5B971]">
             <Store className="w-3.5 h-3.5" />
           </div>
           <span>{isTelugu ? 'వంటశాల' : 'Kitchen'}</span>
         </div>
 
         {/* Destination Home Pin */}
-        <div className="absolute right-4 bottom-7 flex flex-col items-center gap-0.5 text-[10px] text-[#D6C8B8] z-10">
+        <div className="absolute right-4 bottom-7 flex flex-col items-center gap-0.5 text-[10px] text-[#D4D6DE] z-10">
           <div
             className={`w-7 h-7 rounded-full border flex items-center justify-center transition-colors duration-500 ${
               stage >= 2
-                ? 'bg-[#236B36] border-[#6EE7B7] text-white'
-                : 'bg-white/10 border-white/25 text-[#D6C8B8]'
+                ? 'bg-[#1E6B43] border-[#6EE7B7] text-white'
+                : 'bg-white/10 border-white/25 text-[#D4D6DE]'
             }`}
           >
             <Home className="w-3.5 h-3.5" />
@@ -159,10 +164,10 @@ function DeliveryTrackerAnimation({
         </div>
 
         {/* Road surface with animated gliding dashes */}
-        <div className="absolute inset-x-0 bottom-0 h-6 bg-[#0F0B08] border-t border-white/10 overflow-hidden flex items-center">
+        <div className="absolute inset-x-0 bottom-0 h-6 bg-[#0B0C0F] border-t border-white/10 overflow-hidden flex items-center">
           <div className="flex items-center gap-5 w-[200%] animate-road-dash">
             {Array.from({ length: 28 }).map((_, i) => (
-              <span key={i} className="w-4 h-0.5 bg-[#F2A663]/40 rounded-full shrink-0" />
+              <span key={i} className="w-4 h-0.5 bg-[#F5B971]/40 rounded-full shrink-0" />
             ))}
           </div>
         </div>
@@ -183,22 +188,22 @@ function DeliveryTrackerAnimation({
             {/* Custom crisp SVG Delivery Scooter with insulated food box */}
             <svg width="56" height="40" viewBox="0 0 64 46" fill="none" aria-hidden="true">
               {/* Insulated Delivery Box */}
-              <rect x="6" y="13" width="18" height="14" rx="3" fill="#C84B14" stroke="#F2A663" strokeWidth="1.5" />
+              <rect x="6" y="13" width="18" height="14" rx="3" fill="#A92F14" stroke="#F5B971" strokeWidth="1.5" />
               <path d="M11 20h8" stroke="#FFF" strokeWidth="1.5" strokeLinecap="round" />
               {/* Rider helmet & torso */}
-              <circle cx="34" cy="9" r="5" fill="#F2A663" />
-              <path d="M37 8h3v3h-3z" fill="#1A1410" />
-              <path d="M29 25 L32 15 L40 17 L44 21" stroke="#F7F5F0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="34" cy="9" r="5" fill="#F5B971" />
+              <path d="M37 8h3v3h-3z" fill="#18191D" />
+              <path d="M29 25 L32 15 L40 17 L44 21" stroke="#F8F8FA" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               {/* Scooter chassis */}
-              <path d="M14 31 H42 L48 19 H53" stroke="#E5DDD5" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M22 27 H36 L41 34 H19 Z" fill="#C84B14" />
+              <path d="M14 31 H42 L48 19 H53" stroke="#E6E8EE" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M22 27 H36 L41 34 H19 Z" fill="#A92F14" />
               {/* Headlight beam */}
               <path d="M53 20 L63 17 L63 24 Z" fill="#FBD38D" fillOpacity="0.45" />
               {/* Wheels */}
-              <circle cx="18" cy="36" r="6" fill="#1A1410" stroke="#F7F5F0" strokeWidth="2.2" />
-              <circle cx="18" cy="36" r="2" fill="#F2A663" />
-              <circle cx="48" cy="36" r="6" fill="#1A1410" stroke="#F7F5F0" strokeWidth="2.2" />
-              <circle cx="48" cy="36" r="2" fill="#F2A663" />
+              <circle cx="18" cy="36" r="6" fill="#18191D" stroke="#F8F8FA" strokeWidth="2.2" />
+              <circle cx="18" cy="36" r="2" fill="#F5B971" />
+              <circle cx="48" cy="36" r="6" fill="#18191D" stroke="#F8F8FA" strokeWidth="2.2" />
+              <circle cx="48" cy="36" r="2" fill="#F5B971" />
             </svg>
           </div>
         </div>
@@ -213,8 +218,8 @@ function DeliveryTrackerAnimation({
               key={st.label}
               className={`rounded-xl px-3 py-2.5 border transition-colors duration-300 ${
                 reached
-                  ? 'bg-white/10 border-[#F2A663]/40 text-white'
-                  : 'bg-white/[0.03] border-white/10 text-[#9B8E82]'
+                  ? 'bg-white/10 border-[#F5B971]/40 text-white'
+                  : 'bg-white/[0.03] border-white/10 text-[#9FA4B2]'
               }`}
             >
               <div className="flex items-center gap-1.5 text-xs font-semibold">
@@ -225,7 +230,7 @@ function DeliveryTrackerAnimation({
                 )}
                 <span className="truncate">{st.label}</span>
               </div>
-              <p className="text-[11px] text-[#C7BBAE] mt-0.5 truncate">{st.sub}</p>
+              <p className="text-[11px] text-[#D4D6DE] mt-0.5 truncate">{st.sub}</p>
             </div>
           );
         })}
@@ -247,7 +252,7 @@ export function CheckoutModal({
   const t = UI_TEXT[lang];
 
   const [step, setStep] = useState<'address' | 'payment' | 'processing' | 'confirmed'>('address');
-  const [processingMessage, setProcessingMessage] = useState('Authorizing payment securely…');
+  const [processingMessage, setProcessingMessage] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
   const [deliveryStage, setDeliveryStage] = useState<0 | 1 | 2>(0);
   const [error, setError] = useState<string | null>(null);
@@ -258,7 +263,7 @@ export function CheckoutModal({
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('Hyderabad, Telangana');
   const [pincode, setPincode] = useState('500081');
-  const [deliverySlot, setDeliverySlot] = useState<DeliverySlot>('Express (60–90 mins)');
+  const [deliverySlot, setDeliverySlot] = useState<DeliverySlot>('Express (Under 20 mins)');
 
   // Payment fields
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>('upi');
@@ -378,7 +383,11 @@ export function CheckoutModal({
     setError(null);
     const trimmed = upiId.trim();
     if (!/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(trimmed)) {
-      setError('Please enter a valid UPI ID (for example, yourname@okaxis or 9876543210@ybl).');
+      setError(
+        isTelugu
+          ? 'దయచేసి సరైన యూపీఐ ఐడీ నమోదు చేయండి (ఉదా: yourname@okaxis లేదా 9876543210@ybl).'
+          : 'Please enter a valid UPI ID (for example, yourname@okaxis or 9876543210@ybl).'
+      );
       setUpiVerified(false);
       return;
     }
@@ -393,35 +402,64 @@ export function CheckoutModal({
     if (paymentMethod === 'upi') {
       const trimmed = upiId.trim();
       if (!/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(trimmed)) {
-        setError('Please enter a valid UPI ID (such as name@okhdfcbank or phone@ybl).');
+        setError(
+          isTelugu
+            ? 'దయచేసి సరైన యూపీఐ ఐడీ నమోదు చేయండి (ఉదా: name@okhdfcbank లేదా phone@ybl).'
+            : 'Please enter a valid UPI ID (such as name@okhdfcbank or phone@ybl).'
+        );
         return;
       }
-      paymentSummary = `Paid via ${upiApp} (${trimmed})`;
+      const upiDisplay = UPI_APPS.find((a) => a.id === upiApp)?.[isTelugu ? 'te' : 'en'] ?? upiApp;
+      paymentSummary = isTelugu
+        ? `${upiDisplay} ద్వారా చెల్లింపు (${trimmed})`
+        : `Paid via ${upiApp} (${trimmed})`;
     } else if (paymentMethod === 'card') {
       if (cardDigits.length < 16) {
-        setError('Please enter a complete 16-digit credit or debit card number.');
+        setError(
+          isTelugu
+            ? 'దయచేసి పూర్తి 16 అంకెల క్రెడిట్ లేదా డెబిట్ కార్డు నంబర్ నమోదు చేయండి.'
+            : 'Please enter a complete 16-digit credit or debit card number.'
+        );
         return;
       }
       const [mmStr, yyStr] = cardExpiry.split('/');
       const mm = Number(mmStr);
       if (!mmStr || !yyStr || mm < 1 || mm > 12 || yyStr.length !== 2) {
-        setError('Please enter a valid card expiry date in MM/YY format.');
+        setError(
+          isTelugu
+            ? 'దయచేసి సరైన కార్డు గడువు తేదీని MM/YY రూపంలో నమోదు చేయండి.'
+            : 'Please enter a valid card expiry date in MM/YY format.'
+        );
         return;
       }
       if (cardCvv.replace(/\D/g, '').length < 3) {
-        setError('Please enter the 3-digit CVV security code.');
+        setError(
+          isTelugu
+            ? 'దయచేసి 3 అంకెల సీవీవీ కోడ్ నమోదు చేయండి.'
+            : 'Please enter the 3-digit CVV security code.'
+        );
         return;
       }
       if (cardName.trim().length < 2) {
-        setError('Please enter the name printed on the card.');
+        setError(
+          isTelugu
+            ? 'దయచేసి కార్డుపై ముద్రించిన పేరు నమోదు చేయండి.'
+            : 'Please enter the name printed on the card.'
+        );
         return;
       }
-      paymentSummary = `Paid via ${cardBrand} •••• ${cardDigits.slice(-4)}`;
+      paymentSummary = isTelugu
+        ? `కార్డు ద్వారా చెల్లింపు •••• ${cardDigits.slice(-4)}`
+        : `Paid via ${cardBrand} •••• ${cardDigits.slice(-4)}`;
     } else if (paymentMethod === 'netbanking') {
-      paymentSummary = `Paid via ${selectedBank} Net Banking`;
+      const bankDisplay =
+        BANKS.find((b) => b.id === selectedBank)?.[isTelugu ? 'te' : 'en'] ?? selectedBank;
+      paymentSummary = isTelugu
+        ? `${bankDisplay} నెట్ బ్యాంకింగ్ ద్వారా చెల్లింపు`
+        : `Paid via ${selectedBank} Net Banking`;
     } else {
       paymentSummary = isTelugu
-        ? 'క్యాష్ / UPI ఆన్ డెలివరీ (COD)'
+        ? 'క్యాష్ / యూపీఐ ఆన్ డెలివరీ (నగదు)'
         : 'Cash / UPI on Delivery (COD)';
     }
 
@@ -470,7 +508,11 @@ export function CheckoutModal({
         },
         status:
           paymentMethod === 'cod'
-            ? 'Order Placed — Pay on Delivery'
+            ? isTelugu
+              ? 'ఆర్డర్ ప్లేస్ అయింది — డెలివరీ వద్ద చెల్లించండి'
+              : 'Order Placed — Pay on Delivery'
+            : isTelugu
+            ? 'ఆర్డర్ ప్లేస్ అయింది — వంటశాలలో వస్తువులు సిద్ధం అవుతున్నాయి'
             : 'Order Placed — Kitchen Preparing Items',
       };
 
@@ -489,25 +531,25 @@ export function CheckoutModal({
       aria-modal="true"
       aria-label="Doorstep checkout"
     >
-      <div className="bg-white border border-[#E3DED5] rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl my-auto">
+      <div className="bg-white border border-[#E4E5EA] rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl my-auto">
         {/* Top Modal Header */}
-        <div className="px-6 py-4 border-b border-[#E3DED5] flex items-center justify-between gap-4">
+        <div className="px-6 py-4 border-b border-[#E4E5EA] flex items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[#1A1410]">
+            <h2 className="font-display text-xl font-semibold text-[#18191D]">
               {step === 'confirmed'
                 ? isTelugu
                   ? 'ఆర్డర్ ప్లేస్ చేయబడింది!'
                   : 'Order Placed!'
                 : t.doorstepCheckoutTitle}
             </h2>
-            <p className="text-xs text-[#61564D] mt-0.5">{sourceLabel}</p>
+            <p className="text-xs text-[#5B5E68] mt-0.5">{sourceLabel}</p>
           </div>
           {step !== 'processing' && (
             <button
               type="button"
               onClick={onClose}
               aria-label="Close checkout"
-              className="p-2 rounded-lg text-[#61564D] hover:text-[#1A1410] hover:bg-[#F2EFE8] cursor-pointer"
+              className="p-2 rounded-lg text-[#5B5E68] hover:text-[#18191D] hover:bg-[#F1F2F6] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -516,10 +558,10 @@ export function CheckoutModal({
 
         {/* Step Indicator */}
         {(step === 'address' || step === 'payment') && (
-          <div className="px-6 py-3 bg-[#F7F5F0] border-b border-[#E3DED5] flex items-center gap-6 text-xs">
+          <div className="px-6 py-3 bg-[#F8F8FA] border-b border-[#E4E5EA] flex items-center gap-6 text-xs">
             <div
               className={`flex items-center gap-2 font-semibold ${
-                step === 'address' ? 'text-[#C84B14]' : 'text-[#236B36]'
+                step === 'address' ? 'text-[#A92F14]' : 'text-[#1E6B43]'
               }`}
             >
               <span className="w-5 h-5 rounded-full bg-current/15 flex items-center justify-center font-mono text-[11px]">
@@ -527,10 +569,10 @@ export function CheckoutModal({
               </span>
               <span>{t.deliveryAddressStep}</span>
             </div>
-            <span className="text-[#CFCAC2]">—</span>
+            <span className="text-[#D1D3DC]">—</span>
             <div
               className={`flex items-center gap-2 font-semibold ${
-                step === 'payment' ? 'text-[#C84B14]' : 'text-[#8A7E74]'
+                step === 'payment' ? 'text-[#A92F14]' : 'text-[#6E727E]'
               }`}
             >
               <span className="w-5 h-5 rounded-full bg-current/15 flex items-center justify-center font-mono text-[11px]">
@@ -547,32 +589,32 @@ export function CheckoutModal({
           {step === 'address' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 space-y-4">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#1A1410]">
-                  <MapPin className="w-4 h-4 text-[#C84B14]" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#18191D]">
+                  <MapPin className="w-4 h-4 text-[#A92F14]" />
                   <span>{t.deliveryDetails}</span>
                 </div>
 
                 {error && (
-                  <p className="text-xs text-[#C84B14] bg-[#C84B14]/8 border border-[#C84B14]/25 rounded-lg px-3.5 py-2.5">
+                  <p className="text-xs text-[#A92F14] bg-[#A92F14]/8 border border-[#A92F14]/25 rounded-lg px-3.5 py-2.5">
                     {error}
                   </p>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#61564D] mb-1">
+                    <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                       {t.fullNameLabel}
                     </label>
                     <input
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Lakshmi Narayana"
-                      className="w-full px-3 py-2.5 text-sm bg-[#F7F5F0] border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                      placeholder={isTelugu ? 'ఉదా: లక్ష్మీ నారాయణ' : 'e.g. Lakshmi Narayana'}
+                      className="w-full px-3 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14] focus:bg-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#61564D] mb-1">
+                    <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                       {t.mobileNumberLabel}
                     </label>
                     <input
@@ -581,39 +623,43 @@ export function CheckoutModal({
                       onChange={(e) =>
                         setPhone(e.target.value.replace(/[^\d\s+-]/g, '').slice(0, 12))
                       }
-                      placeholder="10-digit mobile"
-                      className="w-full px-3 py-2.5 text-sm font-mono bg-[#F7F5F0] border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                      placeholder={isTelugu ? '10 అంకెల మొబైల్ నంబర్' : '10-digit mobile'}
+                      className="w-full px-3 py-2.5 text-sm font-mono bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14] focus:bg-white"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#61564D] mb-1">
+                  <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                     {t.flatAddressLabel}
                   </label>
                   <input
                     type="text"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="e.g. Flat 402, Jubilee Residency, Road No. 12"
-                    className="w-full px-3 py-2.5 text-sm bg-[#F7F5F0] border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                    placeholder={
+                      isTelugu
+                        ? 'ఉదా: ఫ్లాట్ 402, జూబ్లీ రెసిడెన్సీ, రోడ్ నం. 12'
+                        : 'e.g. Flat 402, Jubilee Residency, Road No. 12'
+                    }
+                    className="w-full px-3 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14] focus:bg-white"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#61564D] mb-1">
+                    <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                       {t.cityStateLabel}
                     </label>
                     <input
                       type="text"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="w-full px-3 py-2.5 text-sm bg-[#F7F5F0] border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                      className="w-full px-3 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14] focus:bg-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#61564D] mb-1">
+                    <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                       {t.pinCodeLabel}
                     </label>
                     <input
@@ -621,13 +667,13 @@ export function CheckoutModal({
                       value={pincode}
                       onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       placeholder="500081"
-                      className="w-full px-3 py-2.5 text-sm font-mono bg-[#F7F5F0] border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                      className="w-full px-3 py-2.5 text-sm font-mono bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14] focus:bg-white"
                     />
                   </div>
                 </div>
 
                 <div className="pt-2 space-y-2">
-                  <label className="block text-xs font-medium text-[#61564D]">
+                  <label className="block text-xs font-medium text-[#5B5E68]">
                     {t.selectDeliveryWindow}
                   </label>
                   <div className="space-y-2">
@@ -636,8 +682,8 @@ export function CheckoutModal({
                         key={slot}
                         className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${
                           deliverySlot === slot
-                            ? 'border-[#C84B14] bg-[#F7F5F0]'
-                            : 'border-[#E3DED5] hover:bg-[#F7F5F0]'
+                            ? 'border-[#A92F14] bg-[#F8F8FA]'
+                            : 'border-[#E4E5EA] hover:bg-[#F8F8FA]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
@@ -646,13 +692,13 @@ export function CheckoutModal({
                             name="deliverySlot"
                             checked={deliverySlot === slot}
                             onChange={() => setDeliverySlot(slot)}
-                            className="accent-[#C84B14]"
+                            className="accent-[#A92F14]"
                           />
-                          <span className="text-xs font-medium text-[#1A1410]">
+                          <span className="text-xs font-medium text-[#18191D]">
                             {localizeDeliverySlot(slot, lang)}
                           </span>
                         </div>
-                        <Truck className="w-3.5 h-3.5 text-[#61564D]" />
+                        <Truck className="w-3.5 h-3.5 text-[#5B5E68]" />
                       </label>
                     ))}
                   </div>
@@ -660,18 +706,18 @@ export function CheckoutModal({
               </div>
 
               {/* Order Summary Card */}
-              <div className="lg:col-span-5 bg-[#F7F5F0] border border-[#E3DED5] rounded-xl p-5 flex flex-col justify-between gap-4">
+              <div className="lg:col-span-5 bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-5 flex flex-col justify-between gap-4">
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-[#1A1410]">
+                  <h3 className="text-sm font-semibold text-[#18191D]">
                     {t.orderSummary} ({items.reduce((s, i) => s + i.quantity, 0)} {t.itemsWord})
                   </h3>
                   <ul className="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs">
                     {items.map((item) => (
                       <li key={item.key} className="flex justify-between gap-2">
-                        <span className="text-[#1A1410] truncate">
+                        <span className="text-[#18191D] truncate">
                           {item.quantity} × {item.name}
                         </span>
-                        <span className="font-mono tabular-nums text-[#1A1410] shrink-0">
+                        <span className="font-mono tabular-nums text-[#18191D] shrink-0">
                           {formatINR(item.unitPrice * item.quantity)}
                         </span>
                       </li>
@@ -679,26 +725,26 @@ export function CheckoutModal({
                   </ul>
                 </div>
 
-                <div className="space-y-1.5 pt-3 border-t border-[#E3DED5] text-xs">
-                  <div className="flex justify-between text-[#61564D]">
+                <div className="space-y-1.5 pt-3 border-t border-[#E4E5EA] text-xs">
+                  <div className="flex justify-between text-[#5B5E68]">
                     <span>{t.subtotalWord}</span>
-                    <span className="font-mono tabular-nums text-[#1A1410]">
+                    <span className="font-mono tabular-nums text-[#18191D]">
                       {formatINR(subtotal)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[#61564D]">
+                  <div className="flex justify-between text-[#5B5E68]">
                     <span>{t.deliveryWord}</span>
-                    <span className="font-mono tabular-nums text-[#236B36] font-medium">
+                    <span className="font-mono tabular-nums text-[#1E6B43] font-medium">
                       {deliveryFee === 0 ? t.freeWord : formatINR(deliveryFee)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[#61564D]">
-                    <span>GST (5%)</span>
-                    <span className="font-mono tabular-nums text-[#1A1410]">
+                  <div className="flex justify-between text-[#5B5E68]">
+                    <span>{t.estimatedGst}</span>
+                    <span className="font-mono tabular-nums text-[#18191D]">
                       {formatINR(tax)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-base font-semibold text-[#1A1410] pt-2 border-t border-[#E3DED5]">
+                  <div className="flex justify-between text-base font-semibold text-[#18191D] pt-2 border-t border-[#E4E5EA]">
                     <span>{t.totalWord}</span>
                     <span className="font-mono tabular-nums">{formatINR(total)}</span>
                   </div>
@@ -712,7 +758,7 @@ export function CheckoutModal({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 space-y-5">
                 {error && (
-                  <p className="text-xs text-[#C84B14] bg-[#C84B14]/8 border border-[#C84B14]/25 rounded-lg px-3.5 py-2.5">
+                  <p className="text-xs text-[#A92F14] bg-[#A92F14]/8 border border-[#A92F14]/25 rounded-lg px-3.5 py-2.5">
                     {error}
                   </p>
                 )}
@@ -721,10 +767,10 @@ export function CheckoutModal({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {(
                     [
-                      { id: 'upi', label: 'UPI', icon: Smartphone },
-                      { id: 'card', label: 'Card', icon: CreditCard },
-                      { id: 'netbanking', label: 'Net Banking', icon: Building2 },
-                      { id: 'cod', label: 'Cash / COD', icon: Wallet },
+                      { id: 'upi', label: isTelugu ? 'యూపీఐ' : 'UPI', icon: Smartphone },
+                      { id: 'card', label: isTelugu ? 'కార్డు' : 'Card', icon: CreditCard },
+                      { id: 'netbanking', label: isTelugu ? 'నెట్ బ్యాంకింగ్' : 'Net Banking', icon: Building2 },
+                      { id: 'cod', label: isTelugu ? 'నగదు / డెలివరీ' : 'Cash / COD', icon: Wallet },
                     ] as const
                   ).map((m) => {
                     const Icon = m.icon;
@@ -739,8 +785,8 @@ export function CheckoutModal({
                         }}
                         className={`p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#C84B14] bg-[#C84B14]/6 text-[#C84B14]'
-                            : 'border-[#E3DED5] bg-white text-[#61564D] hover:text-[#1A1410]'
+                            ? 'border-[#A92F14] bg-[#A92F14]/6 text-[#A92F14]'
+                            : 'border-[#E4E5EA] bg-white text-[#5B5E68] hover:text-[#18191D]'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -752,31 +798,31 @@ export function CheckoutModal({
 
                 {/* UPI Payment Form */}
                 {paymentMethod === 'upi' && (
-                  <div className="bg-[#F7F5F0] border border-[#E3DED5] rounded-xl p-5 space-y-4">
+                  <div className="bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-5 space-y-4">
                     <div>
-                      <p className="text-xs font-semibold text-[#1A1410] mb-2">
+                      <p className="text-xs font-semibold text-[#18191D] mb-2">
                         {t.chooseUpiApp}
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {UPI_APPS.map((app) => (
                           <button
-                            key={app}
+                            key={app.id}
                             type="button"
-                            onClick={() => setUpiApp(app)}
+                            onClick={() => setUpiApp(app.id)}
                             className={`py-2 px-2.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                              upiApp === app
-                                ? 'bg-[#1A1410] text-white border-[#1A1410]'
-                                : 'bg-white text-[#1A1410] border-[#E3DED5] hover:bg-[#EFECE5]'
+                              upiApp === app.id
+                                ? 'bg-[#18191D] text-white border-[#18191D]'
+                                : 'bg-white text-[#18191D] border-[#E4E5EA] hover:bg-[#F1F2F6]'
                             }`}
                           >
-                            {app}
+                            {isTelugu ? app.te : app.en}
                           </button>
                         ))}
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#61564D] mb-1">
+                      <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                         {t.enterUpiId}
                       </label>
                       <div className="flex gap-2">
@@ -787,22 +833,24 @@ export function CheckoutModal({
                             setUpiId(e.target.value);
                             setUpiVerified(false);
                           }}
-                          placeholder="yourname@okhdfcbank"
-                          className="flex-1 px-3 py-2.5 text-sm font-mono bg-white border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14]"
+                          placeholder={isTelugu ? 'మీపేరు@okhdfcbank' : 'yourname@okhdfcbank'}
+                          className="flex-1 px-3 py-2.5 text-sm font-mono bg-white border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14]"
                         />
                         <button
                           type="button"
                           onClick={handleVerifyUpi}
-                          className="px-4 py-2 text-xs font-semibold text-[#1A1410] bg-white border border-[#E3DED5] hover:bg-[#EFECE5] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          className="px-4 py-2 text-xs font-semibold text-[#18191D] bg-white border border-[#E4E5EA] hover:bg-[#F1F2F6] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                         >
                           {t.verifyId}
                         </button>
                       </div>
                       {upiVerified && (
-                        <p className="text-xs text-[#236B36] font-medium mt-1.5 inline-flex items-center gap-1">
+                        <p className="text-xs text-[#1E6B43] font-medium mt-1.5 inline-flex items-center gap-1">
                           <Check className="w-3.5 h-3.5" />
                           <span>
-                            {t.upiVerifiedMsg} {upiApp}
+                            {t.upiVerifiedMsg}{' '}
+                            {UPI_APPS.find((a) => a.id === upiApp)?.[isTelugu ? 'te' : 'en'] ??
+                              upiApp}
                           </span>
                         </p>
                       )}
@@ -812,14 +860,14 @@ export function CheckoutModal({
 
                 {/* Credit / Debit Card Form */}
                 {paymentMethod === 'card' && (
-                  <div className="bg-[#F7F5F0] border border-[#E3DED5] rounded-xl p-5 space-y-3.5">
+                  <div className="bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-5 space-y-3.5">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="text-xs font-medium text-[#61564D]">
+                        <label className="text-xs font-medium text-[#5B5E68]">
                           {t.cardNumberLabel}
                         </label>
                         {cardDigits.length > 0 && (
-                          <span className="font-mono text-[11px] font-semibold text-[#1A1410]">
+                          <span className="font-mono text-[11px] font-semibold text-[#18191D]">
                             {cardBrand}
                           </span>
                         )}
@@ -830,13 +878,13 @@ export function CheckoutModal({
                         value={cardNumber}
                         onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
                         placeholder="4532 8910 2234 5678"
-                        className="w-full px-3 py-2.5 text-sm font-mono tracking-wider bg-white border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14]"
+                        className="w-full px-3 py-2.5 text-sm font-mono tracking-wider bg-white border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14]"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-[#61564D] mb-1">
+                        <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                           {t.expiryDateLabel}
                         </label>
                         <input
@@ -844,13 +892,13 @@ export function CheckoutModal({
                           inputMode="numeric"
                           value={cardExpiry}
                           onChange={(e) => setCardExpiry(formatExpiry(e.target.value))}
-                          placeholder="MM/YY"
-                          className="w-full px-3 py-2.5 text-sm font-mono bg-white border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14]"
+                          placeholder={isTelugu ? 'నెల/సం.' : 'MM/YY'}
+                          className="w-full px-3 py-2.5 text-sm font-mono bg-white border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#61564D] mb-1">
-                          CVV
+                        <label className="block text-xs font-medium text-[#5B5E68] mb-1">
+                          {isTelugu ? 'సీవీవీ' : 'CVV'}
                         </label>
                         <input
                           type="password"
@@ -861,21 +909,21 @@ export function CheckoutModal({
                             setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4))
                           }
                           placeholder="•••"
-                          className="w-full px-3 py-2.5 text-sm font-mono bg-white border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14]"
+                          className="w-full px-3 py-2.5 text-sm font-mono bg-white border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#61564D] mb-1">
+                      <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                         {t.nameOnCardLabel}
                       </label>
                       <input
                         type="text"
                         value={cardName}
                         onChange={(e) => setCardName(e.target.value)}
-                        placeholder="Full name printed on card"
-                        className="w-full px-3 py-2.5 text-sm bg-white border border-[#E3DED5] rounded-lg focus:outline-none focus:border-[#C84B14]"
+                        placeholder={isTelugu ? 'కార్డుపై ఉన్న పూర్తి పేరు' : 'Full name printed on card'}
+                        className="w-full px-3 py-2.5 text-sm bg-white border border-[#E4E5EA] rounded-lg focus:outline-none focus:border-[#A92F14]"
                       />
                     </div>
                   </div>
@@ -883,26 +931,28 @@ export function CheckoutModal({
 
                 {/* Net Banking Selector */}
                 {paymentMethod === 'netbanking' && (
-                  <div className="bg-[#F7F5F0] border border-[#E3DED5] rounded-xl p-5 space-y-3">
-                    <p className="text-xs font-semibold text-[#1A1410]">{t.selectYourBank}</p>
+                  <div className="bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-5 space-y-3">
+                    <p className="text-xs font-semibold text-[#18191D]">{t.selectYourBank}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {BANKS.map((bank) => (
                         <label
-                          key={bank}
+                          key={bank.id}
                           className={`flex items-center gap-2.5 p-3 rounded-lg border cursor-pointer transition-colors ${
-                            selectedBank === bank
-                              ? 'bg-white border-[#C84B14]'
-                              : 'bg-white/60 border-[#E3DED5] hover:bg-white'
+                            selectedBank === bank.id
+                              ? 'bg-white border-[#A92F14]'
+                              : 'bg-white/60 border-[#E4E5EA] hover:bg-white'
                           }`}
                         >
                           <input
                             type="radio"
                             name="bank"
-                            checked={selectedBank === bank}
-                            onChange={() => setSelectedBank(bank)}
-                            className="accent-[#C84B14]"
+                            checked={selectedBank === bank.id}
+                            onChange={() => setSelectedBank(bank.id)}
+                            className="accent-[#A92F14]"
                           />
-                          <span className="text-xs font-medium text-[#1A1410]">{bank}</span>
+                          <span className="text-xs font-medium text-[#18191D]">
+                            {isTelugu ? bank.te : bank.en}
+                          </span>
                         </label>
                       ))}
                     </div>
@@ -911,67 +961,71 @@ export function CheckoutModal({
 
                 {/* Cash on Delivery */}
                 {paymentMethod === 'cod' && (
-                  <div className="bg-[#F7F5F0] border border-[#E3DED5] rounded-xl p-5 space-y-2 text-xs text-[#61564D]">
-                    <p className="text-sm font-semibold text-[#1A1410]">{t.payAtDoorstep}</p>
+                  <div className="bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-5 space-y-2 text-xs text-[#5B5E68]">
+                    <p className="text-sm font-semibold text-[#18191D]">{t.payAtDoorstep}</p>
                     <p className="leading-relaxed">
                       {t.codNote1}{' '}
-                      <strong className="font-mono text-[#1A1410]">{formatINR(total)}</strong>{' '}
+                      <strong className="font-mono text-[#18191D]">{formatINR(total)}</strong>{' '}
                       {t.codNote2}
                     </p>
                   </div>
                 )}
 
-                <div className="flex items-center gap-2 text-[11px] text-[#61564D]">
-                  <Lock className="w-3.5 h-3.5 text-[#236B36]" />
-                  <span>256-bit TLS encrypted checkout · Instant kitchen dispatch</span>
+                <div className="flex items-center gap-2 text-[11px] text-[#5B5E68]">
+                  <Lock className="w-3.5 h-3.5 text-[#1E6B43]" />
+                  <span>
+                    {isTelugu
+                      ? '256-బిట్ ఎన్‌క్రిప్టెడ్ చెక్‌అవుట్ · తక్షణ వంటశాల పంపిణీ (20 నిమి. లోపు)'
+                      : '256-bit TLS encrypted checkout · Instant kitchen dispatch (under 20 mins)'}
+                  </span>
                 </div>
               </div>
 
               {/* Delivery & Amount Summary Sidebar */}
-              <div className="lg:col-span-5 bg-[#F7F5F0] border border-[#E3DED5] rounded-xl p-5 space-y-4">
-                <div className="space-y-1 text-xs pb-3 border-b border-[#E3DED5]">
+              <div className="lg:col-span-5 bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-5 space-y-4">
+                <div className="space-y-1 text-xs pb-3 border-b border-[#E4E5EA]">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#1A1410]">{t.deliveringTo}</span>
+                    <span className="font-semibold text-[#18191D]">{t.deliveringTo}</span>
                     <button
                       type="button"
                       onClick={() => setStep('address')}
-                      className="text-[#C84B14] hover:underline font-medium cursor-pointer"
+                      className="text-[#A92F14] hover:underline font-medium cursor-pointer"
                     >
                       {t.editWord}
                     </button>
                   </div>
-                  <p className="text-[#1A1410] font-medium">{name}</p>
-                  <p className="text-[#61564D]">
+                  <p className="text-[#18191D] font-medium">{name}</p>
+                  <p className="text-[#5B5E68]">
                     {address}, {city} – {pincode}
                   </p>
-                  <p className="text-[#61564D] font-mono">+91 {phone.replace(/\D/g, '')}</p>
-                  <p className="text-[#236B36] font-medium pt-1">
+                  <p className="text-[#5B5E68] font-mono">+91 {phone.replace(/\D/g, '')}</p>
+                  <p className="text-[#1E6B43] font-medium pt-1">
                     {localizeDeliverySlot(deliverySlot, lang)}
                   </p>
                 </div>
 
                 <div className="space-y-1.5 text-xs">
-                  <div className="flex justify-between text-[#61564D]">
+                  <div className="flex justify-between text-[#5B5E68]">
                     <span>
                       {t.itemsWord} ({items.reduce((s, i) => s + i.quantity, 0)})
                     </span>
-                    <span className="font-mono tabular-nums text-[#1A1410]">
+                    <span className="font-mono tabular-nums text-[#18191D]">
                       {formatINR(subtotal)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[#61564D]">
+                  <div className="flex justify-between text-[#5B5E68]">
                     <span>{t.deliveryWord}</span>
-                    <span className="font-mono tabular-nums text-[#236B36] font-medium">
+                    <span className="font-mono tabular-nums text-[#1E6B43] font-medium">
                       {deliveryFee === 0 ? t.freeWord : formatINR(deliveryFee)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[#61564D]">
-                    <span>GST (5%)</span>
-                    <span className="font-mono tabular-nums text-[#1A1410]">
+                  <div className="flex justify-between text-[#5B5E68]">
+                    <span>{t.estimatedGst}</span>
+                    <span className="font-mono tabular-nums text-[#18191D]">
                       {formatINR(tax)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-base font-semibold text-[#1A1410] pt-2.5 border-t border-[#E3DED5]">
+                  <div className="flex justify-between text-base font-semibold text-[#18191D] pt-2.5 border-t border-[#E4E5EA]">
                     <span>{t.amountPayable}</span>
                     <span className="font-mono tabular-nums">{formatINR(total)}</span>
                   </div>
@@ -983,11 +1037,11 @@ export function CheckoutModal({
           {/* STEP 3: AUTHORIZATION PROCESSING */}
           {step === 'processing' && (
             <div className="py-16 text-center space-y-4">
-              <Loader2 className="w-10 h-10 text-[#C84B14] animate-spin mx-auto" />
-              <h3 className="font-display text-2xl font-semibold text-[#1A1410]">
+              <Loader2 className="w-10 h-10 text-[#A92F14] animate-spin mx-auto" />
+              <h3 className="font-display text-2xl font-semibold text-[#18191D]">
                 {processingMessage}
               </h3>
-              <p className="text-sm text-[#61564D] max-w-sm mx-auto">{t.doNotCloseWindow}</p>
+              <p className="text-sm text-[#5B5E68] max-w-sm mx-auto">{t.doNotCloseWindow}</p>
             </div>
           )}
 
@@ -995,13 +1049,13 @@ export function CheckoutModal({
           {step === 'confirmed' && confirmedOrder && (
             <div className="space-y-5">
               {/* Prominent Order Placed Confirmation Banner */}
-              <div className="bg-[#EBF5EE] border border-[#236B36]/25 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-confirm-pop">
+              <div className="bg-[#ECF6F0] border border-[#1E6B43]/25 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-confirm-pop">
                 <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-full bg-[#236B36] text-white flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-full bg-[#1E6B43] text-white flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-[#236B36]">
+                    <p className="text-xs font-semibold text-[#1E6B43]">
                       {confirmedOrder.paymentMethod === 'cod'
                         ? isTelugu
                           ? 'ఆర్డర్ ప్లేస్ చేయబడింది · క్యాష్ ఆన్ డెలివరీ'
@@ -1010,14 +1064,14 @@ export function CheckoutModal({
                         ? 'ఆర్డర్ ప్లేస్ చేయబడింది · చెల్లింపు పూర్తయింది'
                         : 'Order Placed · Payment Confirmed'}
                     </p>
-                    <h3 className="font-display text-2xl font-semibold text-[#1A1410] mt-0.5">
+                    <h3 className="font-display text-2xl font-semibold text-[#18191D] mt-0.5">
                       {isTelugu
                         ? `ఆర్డర్ ప్లేస్ అయింది, ${confirmedOrder.customer.name}!`
                         : `Order Placed, ${confirmedOrder.customer.name}!`}
                     </h3>
-                    <p className="text-xs text-[#61564D] mt-1">
+                    <p className="text-xs text-[#5B5E68] mt-1">
                       {t.scheduledArrival}{' '}
-                      <strong className="text-[#1A1410]">
+                      <strong className="text-[#18191D]">
                         {localizeDeliverySlot(confirmedOrder.deliverySlot, lang)}
                       </strong>
                     </p>
@@ -1025,12 +1079,12 @@ export function CheckoutModal({
                 </div>
 
                 <div className="text-left sm:text-right font-mono tabular-nums text-xs space-y-0.5 shrink-0">
-                  <p className="text-[#61564D]">{t.orderIdLabel}</p>
-                  <p className="text-base font-semibold text-[#1A1410]">
+                  <p className="text-[#5B5E68]">{t.orderIdLabel}</p>
+                  <p className="text-base font-semibold text-[#18191D]">
                     {confirmedOrder.orderId}
                   </p>
-                  <p className="text-[11px] text-[#61564D]">
-                    Ref: {confirmedOrder.transactionRef}
+                  <p className="text-[11px] text-[#5B5E68]">
+                    {isTelugu ? 'రెఫ్:' : 'Ref:'} {confirmedOrder.transactionRef}
                   </p>
                 </div>
               </div>
@@ -1045,18 +1099,18 @@ export function CheckoutModal({
 
               {/* Itemized Receipt & Delivery Info */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
-                <div className="md:col-span-7 bg-[#F7F5F0] border border-[#E3DED5] rounded-xl p-4 space-y-2.5">
-                  <p className="font-semibold text-[#1A1410] text-sm">{t.itemsConfirmed}</p>
-                  <ul className="divide-y divide-[#E3DED5]">
+                <div className="md:col-span-7 bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-4 space-y-2.5">
+                  <p className="font-semibold text-[#18191D] text-sm">{t.itemsConfirmed}</p>
+                  <ul className="divide-y divide-[#E4E5EA]">
                     {confirmedOrder.items.map((item) => (
                       <li key={item.key} className="py-2 flex justify-between gap-2">
                         <div>
-                          <p className="font-medium text-[#1A1410]">
+                          <p className="font-medium text-[#18191D]">
                             {item.quantity} × {item.name}
                           </p>
-                          <p className="text-[#61564D]">{item.subtitle}</p>
+                          <p className="text-[#5B5E68]">{item.subtitle}</p>
                         </div>
-                        <span className="font-mono tabular-nums font-semibold text-[#1A1410]">
+                        <span className="font-mono tabular-nums font-semibold text-[#18191D]">
                           {formatINR(item.unitPrice * item.quantity)}
                         </span>
                       </li>
@@ -1064,24 +1118,24 @@ export function CheckoutModal({
                   </ul>
                 </div>
 
-                <div className="md:col-span-5 bg-[#F7F5F0] border border-[#E3DED5] rounded-xl p-4 space-y-3">
+                <div className="md:col-span-5 bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl p-4 space-y-3">
                   <div>
-                    <p className="font-semibold text-[#1A1410] mb-1">{t.deliveryAddressStep}</p>
-                    <p className="text-[#61564D] leading-relaxed">
+                    <p className="font-semibold text-[#18191D] mb-1">{t.deliveryAddressStep}</p>
+                    <p className="text-[#5B5E68] leading-relaxed">
                       {confirmedOrder.customer.address}, {confirmedOrder.customer.city} –{' '}
                       {confirmedOrder.customer.pincode}
                     </p>
-                    <p className="text-[#61564D] font-mono mt-0.5">
+                    <p className="text-[#5B5E68] font-mono mt-0.5">
                       +91 {confirmedOrder.customer.phone}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-[#E3DED5] space-y-1">
-                    <p className="font-semibold text-[#1A1410] inline-flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-[#236B36]" />
+                  <div className="pt-3 border-t border-[#E4E5EA] space-y-1">
+                    <p className="font-semibold text-[#18191D] inline-flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-[#1E6B43]" />
                       <span>{confirmedOrder.paymentSummary}</span>
                     </p>
-                    <div className="flex justify-between pt-2 text-sm font-semibold text-[#1A1410]">
+                    <div className="flex justify-between pt-2 text-sm font-semibold text-[#18191D]">
                       <span>
                         {confirmedOrder.paymentMethod === 'cod'
                           ? isTelugu
@@ -1102,20 +1156,20 @@ export function CheckoutModal({
 
         {/* Bottom Action Bar */}
         {step !== 'processing' && (
-          <div className="px-6 py-4 border-t border-[#E3DED5] bg-white flex items-center justify-between gap-3">
+          <div className="px-6 py-4 border-t border-[#E4E5EA] bg-white flex items-center justify-between gap-3">
             {step === 'address' && (
               <>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2.5 text-sm font-medium text-[#61564D] hover:text-[#1A1410] cursor-pointer"
+                  className="px-4 py-2.5 text-sm font-medium text-[#5B5E68] hover:text-[#18191D] cursor-pointer"
                 >
                   {t.cancelWord}
                 </button>
                 <button
                   type="button"
                   onClick={validateAddressAndContinue}
-                  className="px-6 py-2.5 text-sm font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-xl transition-colors cursor-pointer"
+                  className="px-6 py-2.5 text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-xl transition-colors cursor-pointer"
                 >
                   {t.continueToPayment}
                 </button>
@@ -1130,14 +1184,14 @@ export function CheckoutModal({
                     setError(null);
                     setStep('address');
                   }}
-                  className="px-4 py-2.5 text-sm font-medium text-[#61564D] hover:text-[#1A1410] cursor-pointer"
+                  className="px-4 py-2.5 text-sm font-medium text-[#5B5E68] hover:text-[#18191D] cursor-pointer"
                 >
                   {t.backToAddress}
                 </button>
                 <button
                   type="button"
                   onClick={handleCompletePayment}
-                  className="px-6 py-2.5 text-sm font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-xl transition-colors cursor-pointer"
+                  className="px-6 py-2.5 text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-xl transition-colors cursor-pointer"
                 >
                   {paymentMethod === 'cod'
                     ? `${t.placeOrder} · ${formatINR(total)}`
@@ -1154,14 +1208,14 @@ export function CheckoutModal({
                     onClose();
                     onViewOrderHistory();
                   }}
-                  className="px-4 py-2.5 text-sm font-semibold text-[#1A1410] bg-[#F2EFE8] hover:bg-[#E3DED5] rounded-xl transition-colors cursor-pointer"
+                  className="px-4 py-2.5 text-sm font-semibold text-[#18191D] bg-[#F1F2F6] hover:bg-[#E4E5EA] rounded-xl transition-colors cursor-pointer"
                 >
                   {t.viewOrderHistory}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-6 py-2.5 text-sm font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] rounded-xl transition-colors cursor-pointer"
+                  className="px-6 py-2.5 text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] rounded-xl transition-colors cursor-pointer"
                 >
                   {t.continueCooking}
                 </button>

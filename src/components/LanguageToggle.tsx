@@ -12,7 +12,7 @@ export function LanguageToggle({ compact = false }: LanguageToggleProps) {
     <div
       role="group"
       aria-label="Language switch"
-      className="inline-flex items-center p-0.5 rounded-lg bg-[#F3F2EE] border border-[#E5E2DC] shrink-0"
+      className="inline-flex items-center p-0.5 rounded-lg bg-[#F1F2F6] border border-[#E4E5EA] shrink-0"
     >
       <button
         type="button"
@@ -22,8 +22,8 @@ export function LanguageToggle({ compact = false }: LanguageToggleProps) {
           compact ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1.5 text-xs'
         } font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
           !isTelugu
-            ? 'bg-[#1C1510] text-white shadow-xs'
-            : 'text-[#63584F] hover:text-[#1C1510]'
+            ? 'bg-[#18191D] text-white shadow-xs'
+            : 'text-[#5B5E68] hover:text-[#18191D]'
         }`}
       >
         EN
@@ -36,8 +36,8 @@ export function LanguageToggle({ compact = false }: LanguageToggleProps) {
           compact ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1.5 text-xs'
         } font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
           isTelugu
-            ? 'bg-[#C84B14] text-white shadow-xs'
-            : 'text-[#63584F] hover:text-[#1C1510]'
+            ? 'bg-[#A92F14] text-white shadow-xs'
+            : 'text-[#5B5E68] hover:text-[#18191D]'
         }`}
       >
         తెలుగు

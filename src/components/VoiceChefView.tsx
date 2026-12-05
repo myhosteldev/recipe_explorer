@@ -201,16 +201,16 @@ export function VoiceChefView({
   return (
     <div className="space-y-6">
       {/* Recipe Bot Header */}
-      <div className="bg-white border border-[#E5E2DC] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E4E5EA] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#C84B14] text-white flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#A92F14] text-white flex items-center justify-center shrink-0">
             <Bot className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#1C1510]">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#18191D]">
               {t.botPageTitle}
             </h1>
-            <p className="text-sm text-[#63584F] mt-0.5">{t.botPageSubtitle}</p>
+            <p className="text-sm text-[#5B5E68] mt-0.5">{t.botPageSubtitle}</p>
           </div>
         </div>
       </div>
@@ -219,9 +219,9 @@ export function VoiceChefView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section className="lg:col-span-6 space-y-5">
           {/* Dish & Person Selector */}
-          <div className="bg-white border border-[#E5E2DC] rounded-2xl p-5 space-y-3">
+          <div className="bg-white border border-[#E4E5EA] rounded-2xl p-5 space-y-3">
             <div>
-              <label className="block text-xs font-medium text-[#63584F] mb-1">
+              <label className="block text-xs font-medium text-[#5B5E68] mb-1">
                 {t.activeDishLabel}
               </label>
               <select
@@ -230,7 +230,7 @@ export function VoiceChefView({
                   const found = ALL_RECIPES.find((r) => r.id === e.target.value);
                   if (found) onSelectRecipe(found);
                 }}
-                className="w-full px-3 py-2.5 text-sm font-medium bg-[#FAFAF9] border border-[#E5E2DC] rounded-lg text-[#1C1510] focus:outline-none focus:border-[#C84B14]"
+                className="w-full px-3 py-2.5 text-sm font-medium bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg text-[#18191D] focus:outline-none focus:border-[#A92F14]"
               >
                 <optgroup label={t.andhraRecipesGroup}>
                   {ALL_RECIPES.filter((r) => r.region === 'Andhra').map((r) => {
@@ -257,24 +257,24 @@ export function VoiceChefView({
 
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs">
-                <span className="text-[#63584F] font-medium">{t.cookingForLabel}</span>
-                <div className="inline-flex items-center gap-1 bg-[#FAFAF9] border border-[#E5E2DC] rounded-lg p-1">
+                <span className="text-[#5B5E68] font-medium">{t.cookingForLabel}</span>
+                <div className="inline-flex items-center gap-1 bg-[#F8F8FA] border border-[#E4E5EA] rounded-lg p-1">
                   <button
                     type="button"
                     aria-label="Decrease persons"
                     onClick={() => onChangeServings(Math.max(1, servings - 1))}
-                    className="w-6 h-6 rounded hover:bg-[#E5E2DC] flex items-center justify-center cursor-pointer"
+                    className="w-6 h-6 rounded hover:bg-[#E4E5EA] flex items-center justify-center cursor-pointer"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
-                  <span className="font-mono tabular-nums font-semibold px-2 text-[#1C1510]">
+                  <span className="font-mono tabular-nums font-semibold px-2 text-[#18191D]">
                     {localizePersons(servings, lang)}
                   </span>
                   <button
                     type="button"
                     aria-label="Increase persons"
                     onClick={() => onChangeServings(Math.min(24, servings + 1))}
-                    className="w-6 h-6 rounded hover:bg-[#E5E2DC] flex items-center justify-center cursor-pointer"
+                    className="w-6 h-6 rounded hover:bg-[#E4E5EA] flex items-center justify-center cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
@@ -284,7 +284,7 @@ export function VoiceChefView({
               <button
                 type="button"
                 onClick={() => onOpenRecipeDetail(selectedRecipe, servings)}
-                className="text-xs font-semibold text-[#C84B14] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#A92F14] hover:underline cursor-pointer"
               >
                 {t.openNutritionBuy}
               </button>
@@ -309,13 +309,13 @@ export function VoiceChefView({
           />
 
           {/* Timed Steps Overview */}
-          <div className="bg-white border border-[#E5E2DC] rounded-2xl p-5 space-y-2.5">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E5E2DC]">
-              <h2 className="font-display text-base font-semibold text-[#1C1510]">
+          <div className="bg-white border border-[#E4E5EA] rounded-2xl p-5 space-y-2.5">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E4E5EA]">
+              <h2 className="font-display text-base font-semibold text-[#18191D]">
                 {t.stepSchedule} ({scaledSteps.length} {t.stepsWord})
               </h2>
               <div className="flex items-center gap-3 text-xs">
-                <span className="font-mono tabular-nums text-[#63584F]">
+                <span className="font-mono tabular-nums text-[#5B5E68]">
                   {completedSteps.size}/{scaledSteps.length} {t.doneWord}
                 </span>
                 {completedSteps.size > 0 && (
@@ -325,7 +325,7 @@ export function VoiceChefView({
                       setCompletedSteps(new Set());
                       setActiveStep(0);
                     }}
-                    className="font-semibold text-[#C84B14] hover:underline cursor-pointer"
+                    className="font-semibold text-[#A92F14] hover:underline cursor-pointer"
                   >
                     {t.resetWord}
                   </button>
@@ -344,23 +344,23 @@ export function VoiceChefView({
                     onClick={() => setActiveStep(idx)}
                     className={`w-full text-left p-3 rounded-lg border text-xs leading-relaxed flex items-start justify-between gap-3 transition-colors cursor-pointer ${
                       isCurrent
-                        ? 'bg-[#FAFAF9] border-[#C84B14] text-[#1C1510]'
-                        : 'bg-white border-[#F3F2EE] text-[#63584F] hover:border-[#E5E2DC] hover:text-[#1C1510]'
+                        ? 'bg-[#F8F8FA] border-[#A92F14] text-[#18191D]'
+                        : 'bg-white border-[#F1F2F6] text-[#5B5E68] hover:border-[#E4E5EA] hover:text-[#18191D]'
                     }`}
                   >
                     <div className="flex items-start gap-2 min-w-0">
                       {isDone ? (
-                        <span className="w-4 h-4 rounded-full bg-[#2E5E36] text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-4 h-4 rounded-full bg-[#1E6B43] text-white flex items-center justify-center shrink-0 mt-0.5">
                           <Check className="w-2.5 h-2.5" />
                         </span>
                       ) : (
-                        <span className="font-mono tabular-nums font-semibold text-[#C84B14] shrink-0">
+                        <span className="font-mono tabular-nums font-semibold text-[#A92F14] shrink-0">
                           {idx + 1}.
                         </span>
                       )}
-                      <span className={isDone ? 'line-through text-[#8A7E74]' : ''}>{step}</span>
+                      <span className={isDone ? 'line-through text-[#6E727E]' : ''}>{step}</span>
                     </div>
-                    <span className="font-mono tabular-nums text-[11px] text-[#63584F] whitespace-nowrap shrink-0">
+                    <span className="font-mono tabular-nums text-[11px] text-[#5B5E68] whitespace-nowrap shrink-0">
                       {localizeStepTimingLabel(timing.label, lang)}
                     </span>
                   </button>
@@ -371,15 +371,15 @@ export function VoiceChefView({
         </section>
 
         {/* Right: Interactive Zero-Token Recipe Command Bot */}
-        <section className="lg:col-span-6 bg-white border border-[#E5E2DC] rounded-2xl flex flex-col h-[690px] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E5E2DC]">
-            <h2 className="font-display text-lg font-semibold text-[#1C1510]">
+        <section className="lg:col-span-6 bg-white border border-[#E4E5EA] rounded-2xl flex flex-col h-[690px] overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E4E5EA]">
+            <h2 className="font-display text-lg font-semibold text-[#18191D]">
               {t.quickCommandBot}
             </h2>
-            <p className="text-xs text-[#63584F]">{t.quickCommandSub}</p>
+            <p className="text-xs text-[#5B5E68]">{t.quickCommandSub}</p>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#FAFAF9]">
+          <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F8F8FA]">
             {messages.map((msg) => {
               const isBot = msg.role === 'bot';
               const isSpeakingThis = speakingMsgId === msg.id;
@@ -392,8 +392,8 @@ export function VoiceChefView({
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed space-y-2 ${
                       isBot
-                        ? 'bg-white border border-[#E5E2DC] text-[#1C1510]'
-                        : 'bg-[#1C1510] text-white'
+                        ? 'bg-white border border-[#E4E5EA] text-[#18191D]'
+                        : 'bg-[#18191D] text-white'
                     }`}
                   >
                     <p className="whitespace-pre-line">{msg.text}</p>
@@ -403,7 +403,7 @@ export function VoiceChefView({
                         <button
                           type="button"
                           onClick={() => speakMessage(msg.id, msg.spokenText || msg.text)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C84B14] hover:text-[#AD3E0E] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A92F14] hover:text-[#8D2610] cursor-pointer"
                         >
                           {isSpeakingThis ? (
                             <>
@@ -426,14 +426,14 @@ export function VoiceChefView({
             <div ref={chatEndRef} />
           </div>
 
-          <div className="p-4 border-t border-[#E5E2DC] bg-white space-y-3">
+          <div className="p-4 border-t border-[#E4E5EA] bg-white space-y-3">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
               {quickCommands.map((cmd) => (
                 <button
                   key={cmd}
                   type="button"
                   onClick={() => handleRunCommand(cmd)}
-                  className="px-3 py-1.5 text-xs font-medium bg-[#F3F2EE] hover:bg-[#E5E2DC] text-[#1C1510] rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-medium bg-[#F1F2F6] hover:bg-[#E4E5EA] text-[#18191D] rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
                   {cmd}
                 </button>
@@ -452,12 +452,12 @@ export function VoiceChefView({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t.botInputPlaceholder}
-                className="flex-1 px-4 py-2.5 text-sm bg-[#FAFAF9] border border-[#E5E2DC] rounded-xl text-[#1C1510] placeholder:text-[#8A7E74] focus:outline-none focus:border-[#C84B14] focus:bg-white"
+                className="flex-1 px-4 py-2.5 text-sm bg-[#F8F8FA] border border-[#E4E5EA] rounded-xl text-[#18191D] placeholder:text-[#6E727E] focus:outline-none focus:border-[#A92F14] focus:bg-white"
               />
               <button
                 type="submit"
                 disabled={!input.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#C84B14] hover:bg-[#AD3E0E] disabled:opacity-40 rounded-xl transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#A92F14] hover:bg-[#8D2610] disabled:opacity-40 rounded-xl transition-colors cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 <span>{t.sendBtn}</span>

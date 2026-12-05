@@ -100,9 +100,9 @@ export interface CartItem {
 export type PaymentMethodType = 'upi' | 'card' | 'netbanking' | 'cod';
 
 export type DeliverySlot =
-  | 'Express (60–90 mins)'
-  | 'Tomorrow Morning (7:00 – 10:00 AM)'
-  | 'Tomorrow Evening (5:00 – 8:00 PM)';
+  | 'Express (Under 20 mins)'
+  | 'Priority Quick (10–14 mins)'
+  | 'Instant Dispatch (15–19 mins)';
 
 export interface OrderRecord {
   orderId: string;

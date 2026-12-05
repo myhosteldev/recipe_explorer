@@ -4,6 +4,10 @@ import { TELANGANA_RECIPES } from './telanganaRecipes';
 
 export const HERO_IMAGE = '/src/assets/images/hero_andhra_telangana_feast_1796420367079.jpg';
 export const LOGO_IMAGE = '/assets/aistudio/WhatsApp_Image_2026-12-05_at_2.57.05_AM_33710db7.jpeg';
+export const LOGIN_BACKDROP_IMAGE =
+  '/src/assets/images/login_kitchen_backdrop_1796469692593.jpg';
+export const BRASS_VESSEL_STILL_LIFE =
+  '/src/assets/images/brass_vessel_still_life_1796469693349.jpg';
 
 export const RECIPE_CATEGORIES: RecipeCategory[] = [
   'Rice Varieties',
@@ -27,9 +31,9 @@ const DISH_IMAGE_BY_ID: Record<string, string> = {
   'andhra-4-kobbari-annam': '/src/assets/images/dish_kobbari_annam.jpg',
   'andhra-5-daddojanam': '/src/assets/images/dish_daddojanam.jpg',
   'andhra-6-avakaya-annam': '/src/assets/images/dish_avakaya_tomato_rice.jpg',
-  'andhra-7-pesarattu': '/src/assets/images/dish_pesarattu.jpg',
-  'andhra-8-upma-pesarattu': '/src/assets/images/dish_pesarattu.jpg',
-  'andhra-9-minapa-garelu': '/src/assets/images/dish_minapa_garelu.jpg',
+  'andhra-7-pesarattu': '/src/assets/images/pesarattu_plain_1796471129241.jpg',
+  'andhra-8-upma-pesarattu': '/src/assets/images/upma_pesarattu_stuffed_1796471129300.jpg',
+  'andhra-9-minapa-garelu': '/src/assets/images/minapa_garelu_vada_1796471129181.jpg',
   'andhra-10-rava-upma': '/src/assets/images/dish_rava_upma.jpg',
   'andhra-11-dibba-rotti': '/src/assets/images/dish_dibba_rotti.jpg',
   'andhra-12-atukula-upma': '/src/assets/images/dish_atukula_uggani.jpg',
@@ -89,7 +93,7 @@ const DISH_IMAGE_BY_ID: Record<string, string> = {
 
 const CATEGORY_IMAGE_MAP: Record<RecipeCategory, string> = {
   'Rice Varieties': '/src/assets/images/dish_pulihora.jpg',
-  'Breakfast & Tiffins': '/src/assets/images/dish_pesarattu.jpg',
+  'Breakfast & Tiffins': '/src/assets/images/pesarattu_plain_1796471129241.jpg',
   'Curries & Vegetables': '/src/assets/images/dish_gutti_vankaya.jpg',
   'Chutneys & Pickles': '/src/assets/images/dish_gongura_pachadi.jpg',
   'Snacks & Sweets': '/src/assets/images/dish_bobbatlu.jpg',

@@ -11,7 +11,7 @@ import type {
   UserProfileData,
   WeeklyMealPlan,
 } from './types';
-import { ALL_RECIPES, LOGO_IMAGE } from './data/recipes';
+import { ALL_RECIPES, BRASS_VESSEL_STILL_LIFE, LOGO_IMAGE } from './data/recipes';
 import { DEFAULT_OWNED_STAPLE_IDS } from './data/pantry';
 import { getMealKitPrice } from './utils/scaling';
 import { auth, isFirestoreOfflineError } from './firebase';
@@ -40,6 +40,7 @@ import { VoiceChefView } from './components/VoiceChefView';
 import { LoginPage } from './components/LoginPage';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
+import { BrandEmblem } from './components/BrandEmblem';
 
 const STORAGE_KEYS = {
   cart: 're_cart_v1',
@@ -375,7 +376,7 @@ function RecipeExplorerApp() {
     if (typeof updated.defaultServings === 'number') {
       setSelectedServings(updated.defaultServings);
     }
-    showToast(isTelugu ? 'ప్రొఫైల్ Cloud Firestore లో సేవ్ అయింది' : 'Profile saved to Cloud Firestore');
+    showToast(isTelugu ? 'ప్రొఫైల్ క్లౌడ్ ఫైర్‌స్టోర్‌లో సేవ్ అయింది' : 'Profile saved to Cloud Firestore');
   };
 
   // Cart Handlers
@@ -452,7 +453,7 @@ function RecipeExplorerApp() {
     setCheckoutState({
       open: true,
       items,
-      sourceLabel: `Direct Purchase · ${sourceLabel}`,
+      sourceLabel: isTelugu ? `నేరుగా కొనుగోలు · ${sourceLabel}` : `Direct Purchase · ${sourceLabel}`,
       isCartCheckout: false,
     });
   };
@@ -545,9 +546,9 @@ function RecipeExplorerApp() {
   // Brief Firebase auth readiness check before deciding landing screen
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center p-6">
-        <div className="flex items-center gap-3 text-sm text-[#63584F] font-medium">
-          <Loader2 className="w-5 h-5 animate-spin text-[#C84B14]" />
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+        <div className="flex items-center gap-3 text-sm text-[#5B5E68] font-medium">
+          <Loader2 className="w-5 h-5 animate-spin text-[#A92F14]" />
           <span>{t.brandName}</span>
         </div>
       </div>
@@ -574,7 +575,41 @@ function RecipeExplorerApp() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAF9] text-[#1C1510]">
+    <div className="relative min-h-screen flex flex-col bg-canvas text-[#18191D] overflow-x-clip">
+      {/* Warm sunlit feel-good culinary photography glow & visible corner emblem accents */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden z-0"
+      >
+        <img
+          src={BRASS_VESSEL_STILL_LIFE}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+          className="w-full h-full object-cover opacity-[0.18] blur-xl scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FFF9F0]/35 via-[#FFFBF4]/55 to-transparent" />
+      </div>
+
+      {/* Visible subtle side emblem seals framing the main workspace on desktop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden xl:flex fixed left-5 bottom-6 z-0 items-center gap-2 px-3 py-2 rounded-2xl bg-white/80 backdrop-blur-sm border border-[#E8E0D2] shadow-sm opacity-90"
+      >
+        <BrandEmblem className="w-9 h-9" title="" />
+        <img
+          src={LOGO_IMAGE}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+          className="w-8 h-8 rounded-full object-cover border border-[#D4A44A]/50"
+        />
+      </div>
+
       <Navbar
         activeView={activeView}
         onChangeView={handleChangeView}
@@ -584,7 +619,7 @@ function RecipeExplorerApp() {
         isSignedIn={Boolean(profile)}
       />
 
-      <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
+      <main className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
         {activeView === 'account' && (
           <LoginPage
             profile={profile}
@@ -639,11 +674,15 @@ function RecipeExplorerApp() {
             onRemoveMeal={handleRemoveMeal}
             onLoadStarterWeek={() => {
               setMealPlan(STARTER_TELUGU_WEEK);
-              showToast('Loaded curated Andhra & Telangana week');
+              showToast(
+                isTelugu ? 'ఆంధ్ర & తెలంగాణ వారపు మెనూ లోడ్ అయింది' : 'Loaded curated Andhra & Telangana week'
+              );
             }}
             onClearWeek={() => {
               setMealPlan(EMPTY_WEEK);
-              showToast('Cleared weekly meal plan');
+              showToast(
+                isTelugu ? 'వారపు భోజన ప్రణాళిక క్లియర్ అయింది' : 'Cleared weekly meal plan'
+              );
             }}
             onOpenRecipe={(r, s) => handleSelectRecipe(r, s)}
             onAddItemsToCart={addItemsToCart}
@@ -680,17 +719,18 @@ function RecipeExplorerApp() {
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#E5E2DC] bg-white mt-12">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#63584F]">
+      <footer className="relative z-10 border-t border-[#E4E5EA] bg-white/95 backdrop-blur-sm mt-12">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5B5E68]">
           <div className="flex items-center gap-3">
             <img
               src={LOGO_IMAGE}
               alt="Recipe Explorer"
               referrerPolicy="no-referrer"
-              className="w-8 h-8 rounded-full object-cover border border-[#E5E2DC]"
+              className="w-8 h-8 rounded-full object-cover border border-[#E4E5EA]"
             />
+            <BrandEmblem className="w-8 h-8 shrink-0" title="" />
             <div>
-              <p className="font-display font-semibold text-[#1C1510]">{t.brandName}</p>
+              <p className="font-display font-semibold text-[#18191D]">{t.brandName}</p>
               <p>{t.brandTagline}</p>
             </div>
           </div>
@@ -699,35 +739,35 @@ function RecipeExplorerApp() {
             <button
               type="button"
               onClick={() => handleChangeView('recipes')}
-              className="hover:text-[#1C1510] cursor-pointer"
+              className="hover:text-[#18191D] cursor-pointer"
             >
               {t.footer60Recipes}
             </button>
             <button
               type="button"
               onClick={() => handleChangeView('planner')}
-              className="hover:text-[#1C1510] cursor-pointer"
+              className="hover:text-[#18191D] cursor-pointer"
             >
               {t.navPlanner}
             </button>
             <button
               type="button"
               onClick={() => handleChangeView('market')}
-              className="hover:text-[#1C1510] cursor-pointer"
+              className="hover:text-[#18191D] cursor-pointer"
             >
               {t.footerPantryKits}
             </button>
             <button
               type="button"
               onClick={() => handleChangeView('voice')}
-              className="hover:text-[#1C1510] cursor-pointer"
+              className="hover:text-[#18191D] cursor-pointer"
             >
               {t.navBot}
             </button>
             <button
               type="button"
               onClick={() => handleChangeView('account')}
-              className="hover:text-[#1C1510] cursor-pointer"
+              className="hover:text-[#18191D] cursor-pointer"
             >
               {profile ? profile.displayName : t.navSignIn}
             </button>
@@ -748,7 +788,9 @@ function RecipeExplorerApp() {
           setCheckoutState({
             open: true,
             items: cart,
-            sourceLabel: `Basket Checkout · ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`,
+            sourceLabel: isTelugu
+              ? `బాస్కెట్ చెక్అవుట్ · ${cartItemCount} వస్తువులు`
+              : `Basket Checkout · ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`,
             isCartCheckout: true,
           });
         }}
@@ -800,7 +842,7 @@ function RecipeExplorerApp() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-[#1C1510] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 border border-white/10"
+          className="fixed bottom-5 right-5 z-50 bg-[#18191D] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 border border-white/10"
         >
           <Check className="w-4 h-4 text-[#68D391] shrink-0" />
           <span>{toast}</span>
