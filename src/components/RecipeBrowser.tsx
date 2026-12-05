@@ -64,9 +64,9 @@ function DietaryMark({ type }: { type: DietaryType }) {
 }
 
 const SPOTLIGHT_IDS = [
-  'andhra-31-ragi-sangati',
-  'telangana-31-veg-pulav',
-  'telangana-13-kodi-kura',
+  'telangana-32-hyderabadi-dum-biryani',
+  'andhra-32-gongura-mutton',
+  'andhra-33-nellore-chepala-pulusu',
 ];
 
 export function RecipeBrowser({
@@ -233,8 +233,8 @@ export function RecipeBrowser({
               </h2>
               <p className="text-sm text-[#5B5E68] mt-0.5">
                 {isTelugu
-                  ? 'తాజాగా చేర్చిన రాగి సంగటి, వెజ్ పులావ్ మరియు సంప్రదాయ వంటకాలు'
-                  : 'Freshly added Ragi Sangati, Veg Pulav, and signature Telugu classics'}
+                  ? 'తాజాగా చేర్చిన హైదరాబాదీ దమ్ బిర్యానీ, గోంగూర మటన్ మరియు నెల్లూరు చేపల పులుసు'
+                  : 'Freshly added Hyderabadi Dum Biryani, Gongura Mutton, and Nellore Chepala Pulusu'}
               </p>
             </div>
           </div>

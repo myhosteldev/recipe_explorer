@@ -21,11 +21,11 @@ import {
   matchesRecipeSearch,
 } from '../i18n/recipeTelugu';
 
-test('all 62 recipes match TELUGU_RECIPE_META 1-to-1 and reference valid pantry IDs and existing image files', () => {
+test('all 94 recipes match TELUGU_RECIPE_META 1-to-1 and reference valid pantry IDs and existing image files', () => {
   const teluguIds = Object.keys(TELUGU_RECIPE_META).sort();
   const recipeIds = ALL_RECIPES.map((r) => r.id).sort();
   assert.deepEqual(recipeIds, teluguIds);
-  assert.equal(ALL_RECIPES.length, 62);
+  assert.equal(ALL_RECIPES.length, 94);
 
   for (const recipe of ALL_RECIPES) {
     assert.ok(RECIPE_MAP[recipe.id], `RECIPE_MAP missing ${recipe.id}`);
@@ -45,11 +45,11 @@ test('all 62 recipes match TELUGU_RECIPE_META 1-to-1 and reference valid pantry 
   }
 });
 
-test('all 71 pantry items match TELUGU_PANTRY_META 1-to-1', () => {
+test('all 87 pantry items match TELUGU_PANTRY_META 1-to-1', () => {
   const teluguPantryIds = Object.keys(TELUGU_PANTRY_META).sort();
   const pantryIds = PANTRY_ITEMS.map((p) => p.id).sort();
   assert.deepEqual(pantryIds, teluguPantryIds);
-  assert.equal(PANTRY_ITEMS.length, 71);
+  assert.equal(PANTRY_ITEMS.length, 87);
   assert.ok(DEFAULT_OWNED_STAPLE_IDS.length > 0);
   for (const id of DEFAULT_OWNED_STAPLE_IDS) {
     assert.ok(PANTRY_MAP[id], `Default staple ${id} missing from PANTRY_MAP`);
@@ -76,11 +76,13 @@ test('scaleStepText and getScaledSteps scale serving quantities accurately', () 
   assert.ok(doubledTe[0].includes('4 కప్పులు'));
 });
 
-test('getMealKitPrice applies family volume discounts at 6+ and 8+ servings', () => {
+test('getMealKitPrice applies tiered volume discounts at 4+, 6+, 8+, and 12+ servings', () => {
   const recipe = RECIPE_MAP['telangana-13-kodi-kura'];
-  assert.equal(getMealKitPrice(recipe, 4), recipe.kitPricePerServing * 4);
-  assert.equal(getMealKitPrice(recipe, 6), Math.round(recipe.kitPricePerServing * 6 * 0.95));
-  assert.equal(getMealKitPrice(recipe, 8), Math.round(recipe.kitPricePerServing * 8 * 0.92));
+  assert.equal(getMealKitPrice(recipe, 2), recipe.kitPricePerServing * 2);
+  assert.equal(getMealKitPrice(recipe, 4), Math.round(recipe.kitPricePerServing * 4 * 0.95));
+  assert.equal(getMealKitPrice(recipe, 6), Math.round(recipe.kitPricePerServing * 6 * 0.92));
+  assert.equal(getMealKitPrice(recipe, 8), Math.round(recipe.kitPricePerServing * 8 * 0.88));
+  assert.equal(getMealKitPrice(recipe, 12), Math.round(recipe.kitPricePerServing * 12 * 0.82));
   assert.equal(formatINR(1250), '₹1,250');
 });
 
